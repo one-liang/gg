@@ -28,3 +28,7 @@ coverage
 
 # impeccable 決策頁的暫存狀態
 .impeccable/questions/
+
+# Claude Code 的暫存工作樹與本機設定
+.claude/worktrees/
+.claude/settings.local.json
