@@ -39,9 +39,13 @@ const host = shallowRef<GameHost | null>(null)
 const countdown = ref(COUNTDOWN_SECONDS)
 const result = ref<{ score: number; isBest: boolean; best: number } | null>(null)
 const shareMessage = ref('')
+/** 每開一局加一，當作遊戲元件的 key：再來一局時重新掛載，不會沿用上一局的畫面。 */
+const runId = ref(0)
 const { run: animate } = useGsap(shell)
 
 let run: Run | null = null
+/** 遊戲元件已經 start() 過的關卡；用來分辨「恢復」和「這關還沒開始」。 */
+let startedStage = 0
 let unsubscribe: (() => void) | null = null
 let countdownTimer: ReturnType<typeof setInterval> | null = null
 let clearTimer: ReturnType<typeof setTimeout> | null = null
@@ -76,6 +80,8 @@ function setupRun(useQuerySeed = true) {
   const fromQuery =
     useQuerySeed && typeof route.query.seed === 'string' ? normalizeSeedCode(route.query.seed) : null
   run = new Run({ seed: fromQuery ?? randomSeedCode(), perks: g.perks })
+  runId.value += 1
+  startedStage = 0
   quitBySelf = false
   result.value = null
   shareMessage.value = ''
@@ -100,10 +106,21 @@ function onEvent(snapshot: RunSnapshot, event: RunEvent, previous: RunPhase) {
   if (event.type === 'heart' && (event.delta ?? 0) < 0) sound.play('fail')
   if (event.type !== 'phase') return
   const now = snapshot.phase
-  if (now === 'playing' && previous === 'paused') handle.value?.resume()
-  else if (now === 'playing') handle.value?.start(snapshot.stage)
+  if (now === 'playing') startOrResume(snapshot.stage, previous === 'paused')
   else if (now === 'paused') handle.value?.pause()
   else if (now === 'over') finish()
+}
+
+// 暫停前遊戲元件可能還沒載入完：那時這關根本沒開始，恢復時要改叫 start()
+function startOrResume(stage: number, fromPause: boolean) {
+  const h = handle.value
+  if (!h) return
+  if (fromPause && startedStage === stage) {
+    h.resume()
+    return
+  }
+  startedStage = stage
+  h.start(stage)
 }
 
 function startRun() {
@@ -185,7 +202,7 @@ function teardownRun() {
 
 // 遊戲元件是按需載入的：若載入完成時已經在玩，補叫一次 start。
 watch(handle, (h) => {
-  if (h && state.value?.phase === 'playing') h.start(state.value.stage)
+  if (h && state.value?.phase === 'playing' && startedStage !== state.value.stage) startOrResume(state.value.stage, false)
 })
 
 // 分數變動時跳一下。
@@ -252,7 +269,7 @@ onUnmounted(teardownRun)
     </div>
 
     <div class="arena">
-      <component :is="GameComponent" v-if="showGame" ref="handle" class="game" :host="host" />
+      <component :is="GameComponent" v-if="showGame" :key="runId" ref="handle" class="game" :host="host" />
 
       <section v-if="phase === 'idle'" class="intro" aria-labelledby="intro-title">
         <div class="intro-cover"><GameCover :id="game.id" /></div>
