@@ -72,7 +72,9 @@ function choose(id: string) {
   const mine = hand.find((c) => c.dataset.id === id)
   const others = hand.filter((c) => c !== mine)
   run(() => {
-    const tl = gsap.timeline({ onComplete: () => emit('pick', id) })
+    // GSAP 會在這個元件的動畫 context 裡執行 onComplete；若在裡面直接 emit，
+    // 遊戲的 start() 建立的動畫會被記進這裡，選卡畫面關掉時跟著被還原。所以延到下一個 microtask。
+    const tl = gsap.timeline({ onComplete: () => queueMicrotask(() => emit('pick', id)) })
     tl.to(mine ?? [], { y: -18, scale: 1.08, duration: 0.35, ease: 'back.out(2.2)' })
       .to(others.map((c) => c.querySelector('.inner')), { rotationY: 180, duration: 0.35, ease: 'power2.inOut' }, '<')
       .to(others, { y: 240, opacity: 0, duration: 0.35, ease: 'power2.in', stagger: 0.05 }, '>-0.05')
