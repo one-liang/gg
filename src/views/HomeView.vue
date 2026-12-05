@@ -160,6 +160,11 @@ async function choose(id: SkillId | 'all') {
   padding: var(--sp-4) 0 var(--sp-8);
 }
 
+/* 按鈕是 44px 的點擊範圍，圖示只有 24px：往外推，讓圖示對齊下面卡片的右緣 */
+.top .icon-btn {
+  margin-right: calc((var(--tap) - 24px) / -2);
+}
+
 .brand {
   display: flex;
   align-items: baseline;
@@ -392,6 +397,11 @@ async function choose(id: SkillId | 'all') {
   .filters {
     margin: 0;
     padding-inline: 0;
+  }
+
+  /* 文字只有 60ch 寬，框也跟著收窄，不留一大片空白 */
+  .how {
+    width: fit-content;
   }
 }
 </style>

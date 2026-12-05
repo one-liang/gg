@@ -129,6 +129,14 @@ describe('接線', () => {
     expect(wrapper.text()).not.toContain('新紀錄')
   })
 
+  it('同一款遊戲換本局編號會重新開局', async () => {
+    const { wrapper, router } = await mountAt('/play/stack?seed=4F2A-91C0')
+    expect(wrapper.text()).toContain('本局編號 4F2A-91C0')
+    await router.push('/play/stack?seed=1234-ABCD')
+    await flushPromises()
+    expect(wrapper.text()).toContain('本局編號 1234-ABCD')
+  })
+
   it('找不到的遊戲顯示提示', async () => {
     const { wrapper } = await mountAt('/play/nope')
     expect(wrapper.text()).toContain('找不到這款遊戲')

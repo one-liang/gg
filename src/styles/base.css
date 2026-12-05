@@ -59,7 +59,6 @@
 
   /* 動態 */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-1: 160ms;
   --dur-2: 280ms;
   --dur-3: 450ms;
@@ -97,6 +96,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* 桌機的頁面捲軸配合介面的線條色，不用系統預設的灰色粗條 */
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
 body {
   min-height: 100dvh;
   overscroll-behavior-y: none;
@@ -104,6 +108,8 @@ body {
 
 #app {
   min-height: 100dvh;
+  /* 自成排版區塊，子元素的上邊距不會穿出去把整頁往下推 */
+  display: flow-root;
 }
 
 h1,
@@ -238,5 +244,7 @@ a {
   *::after {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
+    /* 無限循環的動畫只跑一次，不然 1ms 一圈會變成閃爍 */
+    animation-iteration-count: 1 !important;
   }
 }

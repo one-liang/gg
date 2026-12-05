@@ -230,7 +230,8 @@ watch(visibility, (v) => {
   if (v === 'hidden') run?.pause()
 })
 
-watch(() => route.params.id, () => setupRun(), { immediate: true })
+// 換遊戲或換本局編號（例如在同一頁打開別人分享的連結）都重新開一局
+watch([() => route.params.id, () => route.query.seed], () => setupRun(), { immediate: true })
 onUnmounted(teardownRun)
 </script>
 
@@ -240,120 +241,122 @@ onUnmounted(teardownRun)
     <RouterLink to="/" class="btn btn-secondary">{{ t.play.backHome }}</RouterLink>
   </main>
 
-  <div v-else-if="state" ref="shell" class="play" :data-game="game.id">
-    <header class="bar">
-      <RouterLink to="/" class="icon-btn" :aria-label="t.play.backLabel">
-        <Icon name="back" />
-      </RouterLink>
-      <div class="title">
-        <span class="name">{{ game.name }}</span>
-        <span v-if="phase !== 'idle'" class="stage">{{ t.play.stage(state.stage) }}</span>
-      </div>
-      <button
-        v-if="phase === 'playing'"
-        type="button"
-        class="icon-btn"
-        :aria-label="t.play.pauseLabel"
-        @click="run?.pause()"
-      >
-        <Icon name="pause" />
-      </button>
-      <span v-else class="bar-spacer" aria-hidden="true"></span>
-    </header>
-
-    <div v-if="phase !== 'idle'" class="hud">
-      <HeartMeter :hearts="state.hearts" :max="state.maxHearts" :reduced-motion="settings.reducedMotion" />
-      <div class="score" aria-live="polite">
-        <span v-if="state.combo > 1" class="combo">{{ t.play.combo(state.combo) }}</span>
-        <span class="score-label">{{ t.play.score }}</span>
-        <span ref="scoreEl" class="score-value num">{{ state.score }}</span>
-      </div>
-    </div>
-
-    <div class="arena">
-      <component :is="GameComponent" v-if="showGame" :key="runId" ref="handle" class="game" :host="host" />
-
-      <section v-if="phase === 'idle'" class="intro" aria-labelledby="intro-title">
-        <div class="intro-cover"><GameCover :id="game.id" /></div>
-        <h1 id="intro-title">{{ game.name }}</h1>
-        <p class="pill">{{ t.skills[game.skill] }}</p>
-        <p class="rule">{{ game.rule }}</p>
-
-        <div class="pool">
-          <h2>{{ t.play.perkPool }}</h2>
-          <ul>
-            <li v-for="p in game.perks" :key="p.id">
-              <Icon :name="perkIcon(p.id)" :size="16" />
-              {{ p.name }}
-            </li>
-          </ul>
+  <div v-else-if="state" class="play-page" :data-game="game.id">
+    <div ref="shell" class="play">
+      <header class="bar">
+        <RouterLink to="/" class="icon-btn" :aria-label="t.play.backLabel">
+          <Icon name="back" />
+        </RouterLink>
+        <div class="title">
+          <span class="name">{{ game.name }}</span>
+          <span v-if="phase !== 'idle'" class="stage">{{ t.play.stage(state.stage) }}</span>
         </div>
-
-        <p class="record">
-          <span>{{ t.play.yourBest }}</span>
-          <span v-if="best !== undefined" class="num">{{ best }}</span>
-          <span v-else>{{ t.play.notPlayed }}</span>
-          <span v-if="plays" class="sep">・{{ t.home.plays(plays) }}</span>
-        </p>
-
-        <button type="button" class="btn btn-primary start" @click="startRun">
-          <Icon name="play" :size="20" />
-          {{ t.play.start }}
+        <button
+          v-if="phase === 'playing'"
+          type="button"
+          class="icon-btn"
+          :aria-label="t.play.pauseLabel"
+          @click="run?.pause()"
+        >
+          <Icon name="pause" />
         </button>
-        <p class="seed">
-          {{ t.play.seed }} <span class="num">{{ state.seed }}</span>
-          <span class="seed-hint">{{ t.play.seedHint }}</span>
-        </p>
-      </section>
+        <span v-else class="bar-spacer" aria-hidden="true"></span>
+      </header>
 
-      <div v-if="phase === 'countdown'" class="overlay countdown" aria-live="assertive">
-        <span class="visually-hidden">{{ t.play.countdown }}</span>
-        <span ref="countEl" class="count num">{{ countdown }}</span>
-      </div>
-
-      <div v-if="phase === 'stage-clear'" class="overlay clear" aria-live="polite">
-        <span class="clear-badge"><Icon name="trophy" :size="28" /></span>
-        <p class="clear-text">{{ t.play.stageCleared(state.stage) }}</p>
-      </div>
-
-      <div v-if="phase === 'paused'" class="overlay paused" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-        <div class="pause-card">
-          <h2 id="pause-title">{{ t.play.paused }}</h2>
-          <button type="button" class="btn btn-primary" @click="run?.resume()">
-            <Icon name="play" :size="20" />
-            {{ t.play.resume }}
-          </button>
-          <RouterLink to="/" class="btn btn-secondary">{{ t.play.quit }}</RouterLink>
-          <p class="hint">{{ t.play.quitHint }}</p>
+      <div v-if="phase !== 'idle'" class="hud">
+        <HeartMeter :hearts="state.hearts" :max="state.maxHearts" :reduced-motion="settings.reducedMotion" />
+        <div class="score" aria-live="polite">
+          <span v-if="state.combo > 1" class="combo">{{ t.play.combo(state.combo) }}</span>
+          <span class="score-label">{{ t.play.score }}</span>
+          <span ref="scoreEl" class="score-value num">{{ state.score }}</span>
         </div>
       </div>
 
-      <PerkDraft
-        v-if="phase === 'drafting'"
-        :key="state.stage"
+      <div class="arena">
+        <component :is="GameComponent" v-if="showGame" :key="runId" ref="handle" class="game" :host="host" />
+
+        <section v-if="phase === 'idle'" class="intro" aria-labelledby="intro-title">
+          <div class="intro-cover"><GameCover :id="game.id" /></div>
+          <h1 id="intro-title">{{ game.name }}</h1>
+          <p class="pill">{{ t.skills[game.skill] }}</p>
+          <p class="rule">{{ game.rule }}</p>
+
+          <div class="pool">
+            <h2>{{ t.play.perkPool }}</h2>
+            <ul>
+              <li v-for="p in game.perks" :key="p.id">
+                <Icon :name="perkIcon(p.id)" :size="16" />
+                {{ p.name }}
+              </li>
+            </ul>
+          </div>
+
+          <p class="record">
+            <span>{{ t.play.yourBest }}</span>
+            <span v-if="best !== undefined" class="num">{{ best }}</span>
+            <span v-else>{{ t.play.notPlayed }}</span>
+            <span v-if="plays" class="sep">・{{ t.home.plays(plays) }}</span>
+          </p>
+
+          <button type="button" class="btn btn-primary start" @click="startRun">
+            <Icon name="play" :size="20" />
+            {{ t.play.start }}
+          </button>
+          <p class="seed">
+            {{ t.play.seed }} <span class="num">{{ state.seed }}</span>
+            <span class="seed-hint">{{ t.play.seedHint }}</span>
+          </p>
+        </section>
+
+        <div v-if="phase === 'countdown'" class="overlay countdown" aria-live="assertive">
+          <span class="visually-hidden">{{ t.play.countdown }}</span>
+          <span ref="countEl" class="count num">{{ countdown }}</span>
+        </div>
+
+        <div v-if="phase === 'stage-clear'" class="overlay clear" aria-live="polite">
+          <span class="clear-badge"><Icon name="trophy" :size="28" /></span>
+          <p class="clear-text">{{ t.play.stageCleared(state.stage) }}</p>
+        </div>
+
+        <div v-if="phase === 'paused'" class="overlay paused" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="pause-card">
+            <h2 id="pause-title">{{ t.play.paused }}</h2>
+            <button type="button" class="btn btn-primary" @click="run?.resume()">
+              <Icon name="play" :size="20" />
+              {{ t.play.resume }}
+            </button>
+            <RouterLink to="/" class="btn btn-secondary">{{ t.play.quit }}</RouterLink>
+            <p class="hint">{{ t.play.quitHint }}</p>
+          </div>
+        </div>
+
+        <PerkDraft
+          v-if="phase === 'drafting'"
+          :key="state.stage"
+          :stage="state.stage"
+          :offers="offers"
+          :stacks="stacks"
+          :reduced-motion="settings.reducedMotion"
+          @pick="pick"
+        />
+      </div>
+
+      <ResultPanel
+        v-if="phase === 'over' && result"
+        :game-name="game.name"
+        :score="result.score"
+        :best="result.best"
+        :is-best="result.isBest"
         :stage="state.stage"
-        :offers="offers"
-        :stacks="stacks"
+        :elapsed-ms="state.elapsedMs"
+        :seed="state.seed"
+        :picks="pickSummary"
+        :share-message="shareMessage"
         :reduced-motion="settings.reducedMotion"
-        @pick="pick"
+        @again="playAgain"
+        @share="share"
       />
     </div>
-
-    <ResultPanel
-      v-if="phase === 'over' && result"
-      :game-name="game.name"
-      :score="result.score"
-      :best="result.best"
-      :is-best="result.isBest"
-      :stage="state.stage"
-      :elapsed-ms="state.elapsedMs"
-      :seed="state.seed"
-      :picks="pickSummary"
-      :share-message="shareMessage"
-      :reduced-motion="settings.reducedMotion"
-      @again="playAgain"
-      @share="share"
-    />
   </div>
 </template>
 
@@ -365,6 +368,12 @@ onUnmounted(teardownRun)
   min-height: 100dvh;
   padding: var(--sp-24);
   text-align: center;
+}
+
+/* 包住遊戲欄位的整頁；桌機時鋪上這款遊戲的淺色，像遊戲的開場畫面 */
+.play-page {
+  display: flow-root;
+  min-height: 100dvh;
 }
 
 .play {
@@ -649,9 +658,15 @@ onUnmounted(teardownRun)
 }
 
 @media (min-width: 720px) {
+  .play-page {
+    background: var(--g-soft);
+  }
+
+  /* 桌機：置中的直式欄位，上下留白，不貼齊視窗邊緣 */
   .play {
-    height: min(100dvh, 920px);
-    margin-block: max(0px, calc((100dvh - 920px) / 2));
+    height: min(calc(100dvh - 48px), 920px);
+    /* 只設上邊距：下方自然留出同樣的空間，整頁不會多出捲軸 */
+    margin-top: max(24px, calc((100dvh - 920px) / 2));
     border-radius: var(--r-24);
     box-shadow: var(--shadow-2);
   }

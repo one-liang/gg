@@ -7,7 +7,7 @@ export const path = {
     hint: { name: '提示', description: '每題可用一次，標出接下來該走的 3 步。' },
     moreTime: { name: '多一點時間', description: '每題時間增加 10 秒。' },
     skip: { name: '跳過一題', description: '下一題自動解開，照樣算過關。' },
-    undo: { name: '悔一步', description: '退回不限步數，還多一顆「悔一步」按鈕。' },
+    undo: { name: '悔一步', description: '退回不限步數，並多一個「悔一步」按鈕。' },
     heal: { name: '補心', description: '立刻回復一顆心。' },
   },
   ui: {
