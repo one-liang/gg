@@ -96,6 +96,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* 桌機的頁面捲軸配合介面的線條色，不用系統預設的灰色粗條 */
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
 body {
   min-height: 100dvh;
   overscroll-behavior-y: none;

@@ -105,10 +105,14 @@ function choose(id: string) {
         >
           <span class="inner">
             <span class="face front">
-              <span class="badge"><Icon :name="card.icon" :size="26" /></span>
-              <span class="name">{{ card.name }}</span>
-              <span class="desc">{{ card.description }}</span>
-              <span v-if="card.owned" class="owned">{{ t.play.perkStacks(card.owned + 1) }}</span>
+              <span class="art">
+                <span class="badge"><Icon :name="card.icon" :size="24" /></span>
+                <span v-if="card.owned" class="owned">{{ t.play.perkStacks(card.owned + 1) }}</span>
+              </span>
+              <span class="copy">
+                <span class="name">{{ card.name }}</span>
+                <span class="desc">{{ card.description }}</span>
+              </span>
             </span>
             <span class="face back" aria-hidden="true">
               <span class="back-mark num">PK</span>
@@ -133,7 +137,7 @@ function choose(id: string) {
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(15 23 42 / 0.7);
   backdrop-filter: blur(3px);
 }
 
@@ -202,13 +206,32 @@ function choose(id: string) {
   box-shadow: var(--shadow-3);
 }
 
+/* 正面跟背面是同一張牌：上半是遊戲色的條紋圖框，下半是牌名和效果 */
 .front {
-  gap: var(--sp-8);
-  padding: var(--sp-16) var(--sp-8) var(--sp-12);
+  overflow: hidden;
   background: var(--surface);
   color: var(--ink);
   text-align: center;
   transition: box-shadow var(--dur-2) var(--ease-out);
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: var(--sp-12) 0;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 14px),
+    var(--g);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-8) var(--sp-8) var(--sp-12);
 }
 
 .perk:not(:disabled):hover .front {
@@ -218,11 +241,12 @@ function choose(id: string) {
 .badge {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--g-soft);
+  background: var(--surface);
   color: var(--g-strong);
+  box-shadow: 0 4px 10px -4px rgb(15 23 42 / 0.35);
 }
 
 .name {
@@ -238,13 +262,16 @@ function choose(id: string) {
 }
 
 .owned {
-  margin-top: auto;
-  padding: 2px var(--sp-8);
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 6px;
   border-radius: var(--r-pill);
-  background: var(--g-soft);
+  background: var(--surface);
   color: var(--g-strong);
   font-size: var(--fs-12);
   font-weight: 700;
+  line-height: 1.6;
 }
 
 .back {
@@ -267,8 +294,18 @@ function choose(id: string) {
     gap: var(--sp-20);
   }
 
-  .front {
-    padding: var(--sp-24) var(--sp-16) var(--sp-16);
+  .art {
+    padding: var(--sp-20) 0;
+  }
+
+  .badge {
+    width: 56px;
+    height: 56px;
+  }
+
+  .copy {
+    gap: var(--sp-8);
+    padding: var(--sp-12) var(--sp-16) var(--sp-16);
   }
 
   .desc {

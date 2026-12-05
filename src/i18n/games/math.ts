@@ -21,8 +21,9 @@ export const math = {
     progressShort: (n: number, total: number) => `${n}/${total}`,
     right: (points: number) => `答對了 +${points}`,
     streak: (combo: number, points: number) => `連對 ${combo} 題 +${points}`,
-    wrong: (verdict: string) => `答錯了，答案是「${verdict}」`,
-    timeout: (verdict: string) => `時間到，答案是「${verdict}」`,
+    /** equation 是帶正確答案的算式；wasTrue 表示畫面上的算式本來就對。 */
+    wrong: (equation: string, wasTrue: boolean) => (wasTrue ? `答錯了，${equation} 是對的` : `答錯了，應該是 ${equation}`),
+    timeout: (equation: string, wasTrue: boolean) => (wasTrue ? `時間到，${equation} 是對的` : `時間到，應該是 ${equation}`),
     skipped: '跳過這題',
     skip: (n: number) => `跳過・剩 ${n} 次`,
     skipLabel: (n: number) => `跳過這題，不扣心，還剩 ${n} 次`,
@@ -35,6 +36,5 @@ export const math = {
     divide: '除以',
     equals: '等於',
     say: (equation: string) => `${equation}，對還是錯？`,
-    answerIs: (equation: string) => `正確的是 ${equation}`,
   },
 } satisfies GameCopy

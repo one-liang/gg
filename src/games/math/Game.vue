@@ -127,26 +127,26 @@ function spoken(tokens: readonly Token[], result: number): string {
   return [...words, ui.equals, String(result)].join(' ')
 }
 
-function verdictOf(q: Question): string {
-  return q.correct ? ui.yes : ui.no
+/** 帶正確答案的算式：畫面用符號，報讀器用唸得出來的字。 */
+function solved(q: Question, words: boolean): string {
+  return words ? spoken(q.tokens, q.answer) : [...q.tokens, '=', q.answer].join(' ')
 }
 
-function describe(q: Question, o: Outcome): string {
+function describe(q: Question, o: Outcome, words = false): string {
   switch (o.kind) {
     case 'right':
       return o.streak ? ui.streak(o.streak, o.points) : ui.right(o.points)
     case 'wrong':
-      return ui.wrong(verdictOf(q))
+      return ui.wrong(solved(q, words), q.correct)
     case 'timeout':
-      return ui.timeout(verdictOf(q))
+      return ui.timeout(solved(q, words), q.correct)
     case 'skip':
       return ui.skipped
   }
 }
 
 function announce(q: Question, o: Outcome): string {
-  const text = describe(q, o)
-  return !q.correct && o.kind !== 'skip' ? `${text}。${ui.answerIs(spoken(q.tokens, q.answer))}` : text
+  return describe(q, o, true)
 }
 
 function answerState(saysTrue: boolean): string | undefined {
