@@ -158,7 +158,7 @@ function finish() {
   const g = game.value
   if (!run || !g || quitBySelf) return
   const snap = run.snapshot
-  const { isBest } = scores.add({
+  const { isBest: storedBest } = scores.add({
     gameId: g.id,
     score: snap.score,
     durationMs: Math.round(snap.elapsedMs),
@@ -166,6 +166,8 @@ function finish() {
     rulesVersion: g.rulesVersion,
     playedAt: Date.now(),
   })
+  // 0 分照樣存檔，但不值得慶祝「新紀錄」
+  const isBest = storedBest && snap.score > 0
   if (isBest) sound.play('success')
   result.value = { score: snap.score, isBest, best: scores.best(g.id)?.score ?? snap.score }
 }
