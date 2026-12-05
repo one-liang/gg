@@ -1,0 +1,844 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T18:18:03.097Z",
+  "title": "Design System: PKGG",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "對決紫",
+        "canonical": "oklch(49.1% 0.241 292.6)",
+        "tonalRamp": [
+          "#0f002b",
+          "#2c0064",
+          "#4d00a4",
+          "#6e29da",
+          "#8c57ff",
+          "#a98fff",
+          "#cabfff",
+          "#eeecff"
+        ]
+      },
+      "brand-strong": {
+        "role": "primary",
+        "displayName": "深對決紫",
+        "canonical": "oklch(43.2% 0.211 292.8)",
+        "tonalRamp": [
+          "#0f002b",
+          "#2d0064",
+          "#4e00a4",
+          "#6b39cb",
+          "#8b5ff2",
+          "#aa8fff",
+          "#cbbfff",
+          "#efecff"
+        ]
+      },
+      "brand-soft": {
+        "role": "primary",
+        "displayName": "薰衣草霧",
+        "canonical": "oklch(94.3% 0.028 294.6)",
+        "tonalRamp": [
+          "#0c0916",
+          "#262232",
+          "#433f50",
+          "#625e70",
+          "#837f92",
+          "#a6a2b6",
+          "#cac6da",
+          "#efebff"
+        ]
+      },
+      "brand-ink": {
+        "role": "primary",
+        "displayName": "紫墨",
+        "canonical": "oklch(38.0% 0.178 293.7)",
+        "tonalRamp": [
+          "#0f002a",
+          "#2d0063",
+          "#4c1d95",
+          "#6a43ba",
+          "#8a67e1",
+          "#ab8eff",
+          "#ccbeff",
+          "#efecff"
+        ]
+      },
+      "stack": {
+        "role": "secondary",
+        "displayName": "磚紅（疊高塔 base）",
+        "canonical": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4d0009",
+          "#800016",
+          "#b60d26",
+          "#de4148",
+          "#ff7270",
+          "#ffb2ae",
+          "#ffe8e7"
+        ]
+      },
+      "stack-strong": {
+        "role": "secondary",
+        "displayName": "深磚紅（疊高塔 strong）",
+        "canonical": "oklch(55.7% 0.197 25.2)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4d0006",
+          "#800010",
+          "#b7061d",
+          "#e04040",
+          "#ff726b",
+          "#ffb2ab",
+          "#ffe9e6"
+        ]
+      },
+      "stack-soft": {
+        "role": "secondary",
+        "displayName": "淺磚紅（疊高塔 soft）",
+        "canonical": "oklch(95.5% 0.021 13.9)",
+        "tonalRamp": [
+          "#130809",
+          "#2e2122",
+          "#4c3e3f",
+          "#6d5d5e",
+          "#8e7e7e",
+          "#b2a0a1",
+          "#d6c4c5",
+          "#fce9ea"
+        ]
+      },
+      "eye": {
+        "role": "secondary",
+        "displayName": "火橘（火眼金睛 base）",
+        "canonical": "oklch(69.1% 0.191 45.0)",
+        "tonalRamp": [
+          "#1a0400",
+          "#421500",
+          "#6e2a00",
+          "#9f4000",
+          "#d25700",
+          "#ff782f",
+          "#ffb594",
+          "#ffe9e0"
+        ]
+      },
+      "eye-strong": {
+        "role": "secondary",
+        "displayName": "焦橘（火眼金睛 strong）",
+        "canonical": "oklch(55.3% 0.174 38.4)",
+        "tonalRamp": [
+          "#1c0300",
+          "#461000",
+          "#752100",
+          "#a83400",
+          "#d55325",
+          "#fd784c",
+          "#ffb49d",
+          "#ffe9e2"
+        ]
+      },
+      "eye-soft": {
+        "role": "secondary",
+        "displayName": "淺橘（火眼金睛 soft）",
+        "canonical": "oklch(96.2% 0.023 57.0)",
+        "tonalRamp": [
+          "#120903",
+          "#2e221a",
+          "#4c3f36",
+          "#6c5e55",
+          "#8d7f75",
+          "#b1a298",
+          "#d5c6bb",
+          "#fbebe0"
+        ]
+      },
+      "cards": {
+        "role": "secondary",
+        "displayName": "牌背藍（翻牌配對 base）",
+        "canonical": "oklch(54.4% 0.191 267.0)",
+        "tonalRamp": [
+          "#020035",
+          "#090079",
+          "#172da5",
+          "#3153cc",
+          "#4f77f3",
+          "#7ca0ff",
+          "#b1c8ff",
+          "#e7eeff"
+        ]
+      },
+      "cards-strong": {
+        "role": "secondary",
+        "displayName": "深牌背藍（翻牌配對 strong）",
+        "canonical": "oklch(47.0% 0.158 267.4)",
+        "tonalRamp": [
+          "#020035",
+          "#090e70",
+          "#1e3594",
+          "#3a58ba",
+          "#597be0",
+          "#7da0ff",
+          "#b2c8ff",
+          "#e7eeff"
+        ]
+      },
+      "cards-soft": {
+        "role": "secondary",
+        "displayName": "淺牌背藍（翻牌配對 soft）",
+        "canonical": "oklch(95.9% 0.017 271.2)",
+        "tonalRamp": [
+          "#090b12",
+          "#22252d",
+          "#3f424b",
+          "#5e616b",
+          "#7e828d",
+          "#a1a5b0",
+          "#c5c9d4",
+          "#eaeefa"
+        ]
+      },
+      "path": {
+        "role": "secondary",
+        "displayName": "路徑青（一氣呵成 base）",
+        "canonical": "oklch(64.9% 0.114 182.0)",
+        "tonalRamp": [
+          "#000f0c",
+          "#002c27",
+          "#004d45",
+          "#007165",
+          "#009787",
+          "#3bbcaa",
+          "#67e1cf",
+          "#b9fff2"
+        ]
+      },
+      "path-strong": {
+        "role": "secondary",
+        "displayName": "深路徑青（一氣呵成 strong）",
+        "canonical": "oklch(52.1% 0.091 182.8)",
+        "tonalRamp": [
+          "#000f0c",
+          "#002c27",
+          "#004d45",
+          "#007166",
+          "#349487",
+          "#5cb8aa",
+          "#81ddce",
+          "#b8fff3"
+        ]
+      },
+      "path-soft": {
+        "role": "secondary",
+        "displayName": "淺路徑青（一氣呵成 soft）",
+        "canonical": "oklch(96.0% 0.023 183.2)",
+        "tonalRamp": [
+          "#020e0c",
+          "#182926",
+          "#354643",
+          "#536662",
+          "#748783",
+          "#96aaa6",
+          "#baceca",
+          "#dff4f0"
+        ]
+      },
+      "math": {
+        "role": "secondary",
+        "displayName": "桃紅（神機妙算 base）",
+        "canonical": "oklch(61.7% 0.208 346.0)",
+        "tonalRamp": [
+          "#1c0011",
+          "#470030",
+          "#770053",
+          "#ab0279",
+          "#d33d9c",
+          "#fb64c0",
+          "#ffabd9",
+          "#ffe7f3"
+        ]
+      },
+      "math-strong": {
+        "role": "secondary",
+        "displayName": "深桃紅（神機妙算 strong）",
+        "canonical": "oklch(52.6% 0.186 346.4)",
+        "tonalRamp": [
+          "#1c0011",
+          "#470030",
+          "#770053",
+          "#a51f76",
+          "#cc4899",
+          "#f46dbc",
+          "#ffabd8",
+          "#ffe7f3"
+        ]
+      },
+      "math-soft": {
+        "role": "secondary",
+        "displayName": "淺桃紅（神機妙算 soft）",
+        "canonical": "oklch(95.4% 0.024 340.3)",
+        "tonalRamp": [
+          "#12070e",
+          "#2d2129",
+          "#4b3d46",
+          "#6b5c65",
+          "#8d7d87",
+          "#b09faa",
+          "#d5c3ce",
+          "#fae9f4"
+        ]
+      },
+      "tap": {
+        "role": "secondary",
+        "displayName": "琥珀（眼明手快 base）",
+        "canonical": "oklch(81.7% 0.164 75.8)",
+        "tonalRamp": [
+          "#130900",
+          "#342000",
+          "#5a3b00",
+          "#825700",
+          "#ad7600",
+          "#db9500",
+          "#ffbb4e",
+          "#ffebd0"
+        ]
+      },
+      "tap-strong": {
+        "role": "secondary",
+        "displayName": "焦糖棕（眼明手快 strong）",
+        "canonical": "oklch(52.8% 0.131 54.6)",
+        "tonalRamp": [
+          "#170600",
+          "#3d1a00",
+          "#673100",
+          "#944a00",
+          "#bd6a28",
+          "#e48d4e",
+          "#ffb786",
+          "#ffeadc"
+        ]
+      },
+      "tap-soft": {
+        "role": "secondary",
+        "displayName": "淺琥珀（眼明手快 soft）",
+        "canonical": "oklch(97.2% 0.032 87.3)",
+        "tonalRamp": [
+          "#110a00",
+          "#2c2412",
+          "#49412e",
+          "#69604d",
+          "#8b826d",
+          "#aea48f",
+          "#d2c8b2",
+          "#f8eed7"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "警示紅",
+        "canonical": "oklch(57.7% 0.215 27.3)",
+        "tonalRamp": [
+          "#1f0000",
+          "#4d0002",
+          "#810008",
+          "#b80010",
+          "#e73430",
+          "#ff7367",
+          "#ffb3a9",
+          "#ffe9e5"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "完成綠",
+        "canonical": "oklch(52.7% 0.137 150.1)",
+        "tonalRamp": [
+          "#001003",
+          "#002e10",
+          "#005121",
+          "#007534",
+          "#379954",
+          "#5ebd76",
+          "#83e299",
+          "#c7ffd1"
+        ]
+      },
+      "heart-red": {
+        "role": "tertiary",
+        "displayName": "心形紅",
+        "canonical": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4d0009",
+          "#800016",
+          "#b60d26",
+          "#de4148",
+          "#ff7270",
+          "#ffb2ae",
+          "#ffe8e7"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "微藍紙白",
+        "canonical": "oklch(97.7% 0.005 286.3)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#424245",
+          "#616164",
+          "#828285",
+          "#a4a4a8",
+          "#c9c9cc",
+          "#eeeef2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "卡面白",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "on-strong": {
+        "role": "neutral",
+        "displayName": "反白字",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "夜墨藍",
+        "canonical": "oklch(20.8% 0.040 265.8)",
+        "tonalRamp": [
+          "#040a1c",
+          "#1c2539",
+          "#384258",
+          "#566178",
+          "#77829b",
+          "#99a5bf",
+          "#bdc9e4",
+          "#e7efff"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "石板灰",
+        "canonical": "oklch(37.2% 0.039 257.3)",
+        "tonalRamp": [
+          "#020b1b",
+          "#192638",
+          "#354357",
+          "#536278",
+          "#74849a",
+          "#96a6be",
+          "#b9cbe3",
+          "#e5efff"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "次要灰",
+        "canonical": "oklch(44.6% 0.037 257.3)",
+        "tonalRamp": [
+          "#030b1b",
+          "#192637",
+          "#354356",
+          "#546277",
+          "#748499",
+          "#97a6bd",
+          "#bacbe2",
+          "#e5efff"
+        ]
+      },
+      "ink-4": {
+        "role": "neutral",
+        "displayName": "淡灰",
+        "canonical": "oklch(55.4% 0.041 257.4)",
+        "tonalRamp": [
+          "#020b1c",
+          "#182639",
+          "#344358",
+          "#536279",
+          "#73849b",
+          "#95a6bf",
+          "#b9cbe4",
+          "#e5efff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "髮絲線",
+        "canonical": "oklch(92.9% 0.013 255.5)",
+        "tonalRamp": [
+          "#080b10",
+          "#21252b",
+          "#3e4249",
+          "#5d6268",
+          "#7d838a",
+          "#a0a6ad",
+          "#c4cad1",
+          "#e9eff7"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "強線",
+        "canonical": "oklch(86.9% 0.020 252.9)",
+        "tonalRamp": [
+          "#060c13",
+          "#1e262f",
+          "#3b434d",
+          "#59626d",
+          "#7a838e",
+          "#9da6b2",
+          "#c0cad6",
+          "#e5f0fc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "PKGG 字標專用，Rubik 800、對決紫；≥720px 放大到 2.75rem。"
+      },
+      "score": {
+        "displayName": "Score",
+        "purpose": "結算畫面的本局分數，Rubik 等寬數字，從 0 數到最終分數。"
+      },
+      "hud-score": {
+        "displayName": "HUD Score",
+        "purpose": "遊戲中右上角的即時分數，靠右對齊，加分時從右側彈一下。"
+      },
+      "headline-lg": {
+        "displayName": "Headline Large",
+        "purpose": "遊戲說明頁的遊戲名。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "對話層標題：暫停、選一張強化卡、過關文字。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "遊戲卡名稱（≥720px 為 1.25rem）、強化卡名、區塊標題、遊戲頁頂列的遊戲名。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "規則與玩法說明，行寬上限 60ch／34em。"
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "一般按鈕文字。"
+      },
+      "button-lg": {
+        "displayName": "Button Large",
+        "purpose": "說明頁的開始鈕。"
+      },
+      "label-lg": {
+        "displayName": "Label Large",
+        "purpose": "篩選鈕、標語、最近玩過、結算上的遊戲名。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "能力名、遊戲標籤、關卡、小區塊標題。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "結算統計的標題、本局編號說明；連擊標籤用同字級加粗。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -12px rgb(15 23 42 / 0.28)",
+        "purpose": "靜止的遊戲卡、說明頁封面、火眼金睛盤面。"
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 2px 6px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.4)",
+        "purpose": "遊戲卡懸停（同時上移 3px）、桌機的遊戲欄位。"
+      },
+      {
+        "name": "shadow-3",
+        "value": "0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)",
+        "purpose": "浮在 scrim 上的層：暫停卡、結算面板、強化卡兩面。"
+      },
+      {
+        "name": "glow-strong",
+        "value": "0 10px 24px -12px var(--g-strong, var(--brand))",
+        "purpose": "彩色實心元素下的同色光暈：主按鈕；過關徽章與新紀錄章用同樣做法（0 12px 28px -12px／0 6px 14px -6px）。"
+      },
+      {
+        "name": "hairline-inset",
+        "value": "inset 0 0 0 1.5px var(--line)",
+        "purpose": "安靜容器的內框線：玩法說明、強化卡池、最近玩過；次要按鈕改用 --line-strong。"
+      },
+      {
+        "name": "perk-select-ring",
+        "value": "0 0 0 3px var(--g), var(--shadow-3)",
+        "purpose": "可以選的強化卡在懸停時外圈加一道遊戲色。"
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(15 23 42 / 0.45)",
+        "purpose": "暫停與結算的深色 scrim。"
+      },
+      {
+        "name": "scrim-draft",
+        "value": "rgb(15 23 42 / 0.7); backdrop-filter: blur(3px)",
+        "purpose": "選卡層的 scrim，讓白色強化卡最突出。"
+      },
+      {
+        "name": "veil-light",
+        "value": "rgb(247 247 251 / 0.72)",
+        "purpose": "倒數的淺色面紗（過關用 0.6），遊戲畫面還隱約看得到。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "CSS 轉場唯一的曲線，不過衝。"
+      },
+      {
+        "name": "dur-1",
+        "value": "160ms",
+        "purpose": "按下縮放（按鈕 0.97、篩選鈕 0.96、遊戲卡 0.98）。"
+      },
+      {
+        "name": "dur-2",
+        "value": "280ms",
+        "purpose": "顏色、陰影、懸停轉場。"
+      },
+      {
+        "name": "dur-3",
+        "value": "450ms",
+        "purpose": "遊戲卡懸停時封面放大 1.05。"
+      },
+      {
+        "name": "gsap-enter",
+        "value": "expo.out, 0.35–0.6s",
+        "purpose": "大面積進場：遊戲卡依序淡入、篩選 Flip 重排、結算面板升起、發牌、倒數數字落定。"
+      },
+      {
+        "name": "gsap-exit",
+        "value": "power2.in, 0.2–0.35s",
+        "purpose": "退場：沒選的強化卡收走、篩選掉的卡縮小淡出、題目離場。"
+      },
+      {
+        "name": "gsap-spring",
+        "value": "back.out(1.4–3), 0.22–0.55s",
+        "purpose": "只給小物件的回饋：點擊、翻牌、蓋章、分數與心的彈跳、棋子從小放大冒出。"
+      },
+      {
+        "name": "gsap-shake",
+        "value": "keyframes x: 0, −6, 6, −4, 4, 0（px）, 0.35–0.42s, ease none",
+        "purpose": "扣心或答錯時的左右震動。"
+      },
+      {
+        "name": "perk-deal",
+        "value": "y 260 → 0, rotation −16°/0°/16°, scale 0.6 → 1, 0.6s expo.out, stagger 0.08s",
+        "purpose": "強化卡從牌堆發出。"
+      },
+      {
+        "name": "perk-flip",
+        "value": "rotationY 180 → 0, 0.55s back.out(1.6), stagger 0.1s",
+        "purpose": "強化卡翻成正面，發牌結束前 0.3s 開始。"
+      },
+      {
+        "name": "stage-clear-pause",
+        "value": "900ms",
+        "purpose": "過關後停頓顯示獎盃徽章，再打開選卡層。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button（開始鈕）",
+      "kind": "button",
+      "refersTo": "button-primary-start",
+      "description": "主按鈕底色是 var(--g-strong, var(--brand))：在 [data-game] 裡自動換成那款遊戲的 strong 色，遊戲外才是對決紫；下方墊同色光暈。這裡是說明頁的開始鈕尺寸（56px 高），示範用疊高塔的顏色。",
+      "html": "<div class=\"ds-game\"><button type=\"button\" class=\"ds-btn ds-btn-primary ds-btn-start\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 5.5v13l10.5-6.5z\"/></svg>開始這一局</button></div>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; box-shadow: 0 10px 24px -12px var(--g-strong, var(--brand, #6d28d9)); } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-start { width: min(100%, 340px); min-height: 56px; font-size: 1.25rem; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "次要動作：卡面白底、強線內框，懸停時內框加深。結算的「分享成績」「換一款」並排使用。",
+      "html": "<div class=\"ds-btn-row\"><button type=\"button\" class=\"ds-btn ds-btn-secondary\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15V3\"/><path d=\"m7 8 5-5 5 5\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg>分享成績</button><a href=\"#\" class=\"ds-btn ds-btn-secondary\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/></svg>換一款</a></div>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-secondary { background: var(--surface, #ffffff); color: var(--ink, #0f172a); box-shadow: inset 0 0 0 1.5px var(--line-strong, #cbd5e1); } .ds-btn-secondary:hover { box-shadow: inset 0 0 0 1.5px var(--ink-4, #64748b); } .ds-btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 320px; } .ds-btn-row .ds-btn { padding: 0 12px; font-size: 0.9375rem; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "44px 圓形圖示鈕：返回、暫停、靜音。透明底，懸停時墊一層淡墨色。",
+      "html": "<button type=\"button\" class=\"ds-icon-btn\" aria-label=\"靜音\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H3v6h3l5 4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6\"/><path d=\"M18.5 6a8 8 0 0 1 0 12\"/></svg></button>",
+      "css": ".ds-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2, #334155); cursor: pointer; transition: background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-icon-btn:hover { background: rgb(15 23 42 / 0.06); } .ds-icon-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "首頁的能力篩選：未選中是薰衣草霧底，選中是對決紫底；狀態用 aria-pressed。",
+      "html": "<nav class=\"ds-filters\" aria-label=\"依能力篩選\"><button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">全部</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">時機</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">眼力</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">記憶</button></nav>",
+      "css": ".ds-filters { display: flex; gap: 8px; } .ds-chip { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--brand-soft, #ede9fe); color: var(--brand-ink, #4c1d95); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 0.9375rem; font-weight: 700; cursor: pointer; transition: background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-chip:active { transform: scale(0.96); } .ds-chip:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-chip[aria-pressed='true'] { background: var(--brand, #6d28d9); color: #ffffff; }"
+    },
+    {
+      "name": "Game Tags",
+      "kind": "chip",
+      "refersTo": "game-tag",
+      "description": "遊戲色的小標籤：soft 底、strong 字。用在能力標籤、強化卡清單、這局拿到的強化卡、連擊數。",
+      "html": "<div class=\"ds-game ds-tags\"><span class=\"ds-tag\">時機</span><span class=\"ds-tag\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 5 6v5.5c0 4.3 3 7.4 7 9 4-1.6 7-4.7 7-9V6z\"/></svg>保險</span><span class=\"ds-tag\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h18\"/><path d=\"m7 8-4 4 4 4\"/><path d=\"m17 8 4 4-4 4\"/></svg>加寬</span><span class=\"ds-tag ds-tag-sm\">10 連擊</span></div>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 999px; background: var(--g-soft); color: var(--g-strong); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 0.8125rem; font-weight: 700; line-height: 1.6; } .ds-tag-sm { padding: 2px 8px; font-size: 0.75rem; }"
+    },
+    {
+      "name": "Game Card",
+      "kind": "card",
+      "refersTo": "game-card",
+      "description": "遊戲牆上的一張卡：4:3 自繪封面滿版、名稱、能力名與最佳分數。懸停上移並換第二階陰影，封面在卡內放大。",
+      "html": "<a href=\"#\" class=\"ds-game ds-card\" aria-label=\"疊高塔，時機，最佳 90\"><span class=\"ds-card-cover\"><svg viewBox=\"0 0 200 150\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><rect width=\"200\" height=\"150\" fill=\"var(--g-soft)\"/><rect x=\"62\" y=\"122\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"62\" y=\"108\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"66\" y=\"94\" width=\"70\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"66\" y=\"80\" width=\"64\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"70\" y=\"66\" width=\"60\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"72\" y=\"52\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"96\" y=\"26\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"#ffffff\" stroke=\"var(--g-strong)\" stroke-width=\"2.5\"/><path d=\"M156 32h18M160 26h10M160 38h10\" stroke=\"var(--g)\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\"0.6\"/><rect x=\"130\" y=\"60\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--g)\" transform=\"rotate(28 138 65)\" opacity=\"0.75\"/></svg></span><span class=\"ds-card-body\"><span class=\"ds-card-name\">疊高塔</span><span class=\"ds-card-meta\"><span class=\"ds-card-skill\">時機</span><span class=\"ds-card-best\"><span>最佳</span><span class=\"ds-num\">90</span></span></span></span></a>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-card { display: flex; flex-direction: column; width: 200px; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-decoration: none; overflow: hidden; box-shadow: var(--shadow-1, 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -12px rgb(15 23 42 / 0.28)); transition: transform var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2, 0 2px 6px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.4)); } .ds-card:active { transform: scale(0.98); } .ds-card:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-card-cover { display: block; aspect-ratio: 4 / 3; overflow: hidden; } .ds-card-cover svg { display: block; width: 100%; height: 100%; transition: transform var(--dur-3, 450ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover .ds-card-cover svg { transform: scale(1.05); } .ds-card-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 12px; } .ds-card-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.35; } .ds-card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8125rem; color: var(--ink-3, #475569); } .ds-card-skill { color: var(--g-strong); font-weight: 700; } .ds-card-best { display: inline-flex; align-items: baseline; gap: 4px; } .ds-card-best .ds-num { font-size: 0.9375rem; font-weight: 600; color: var(--ink, #0f172a); }"
+    },
+    {
+      "name": "Perk Card（正面與背面）",
+      "kind": "custom",
+      "refersTo": "perk-card",
+      "description": "招牌元件：強化卡正面上半是遊戲色斜紋圖框加白色圓徽章，下半是牌名與效果；背面是 strong 色斜紋加 Rubik「PK」。懸停時外圈加一道遊戲色。",
+      "html": "<div class=\"ds-game ds-perk-pair\"><button type=\"button\" class=\"ds-perk\" aria-label=\"保險：下一次完全沒疊到時不扣心，重放這一塊。\"><span class=\"ds-perk-front\"><span class=\"ds-perk-art\"><span class=\"ds-perk-badge\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 5 6v5.5c0 4.3 3 7.4 7 9 4-1.6 7-4.7 7-9V6z\"/></svg></span></span><span class=\"ds-perk-copy\"><span class=\"ds-perk-name\">保險</span><span class=\"ds-perk-desc\">下一次完全沒疊到時不扣心，重放這一塊。</span></span></span></button><span class=\"ds-perk-back\" aria-hidden=\"true\"><span>PK</span></span></div>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-perk-pair { display: flex; gap: 12px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-perk, .ds-perk-back { position: relative; width: 140px; aspect-ratio: 5 / 8; border-radius: 16px; } .ds-perk { padding: 0; border: 0; background: none; cursor: pointer; } .ds-perk:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-perk-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); text-align: center; box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-perk:hover .ds-perk-front { box-shadow: 0 0 0 3px var(--g), var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); } .ds-perk-art { display: grid; place-items: center; width: 100%; padding: 12px 0; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 14px), var(--g); } .ds-perk-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface, #ffffff); color: var(--g-strong); box-shadow: 0 4px 10px -4px rgb(15 23 42 / 0.35); } .ds-perk-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; } .ds-perk-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.3; } .ds-perk-desc { font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2, #334155); } .ds-perk-back { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 14px), var(--g-strong); box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); } .ds-perk-back span { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.9); }"
+    },
+    {
+      "name": "HUD（心與分數）",
+      "kind": "custom",
+      "refersTo": "play-column",
+      "description": "遊戲頁頂列下方的 HUD：左邊三顆固定紅色的心（空心時改強線外框），右邊連擊標籤與 Rubik 即時分數。",
+      "html": "<div class=\"ds-game ds-hud\"><div class=\"ds-hearts\" role=\"img\" aria-label=\"剩下 2 顆心\"><svg class=\"ds-heart\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-10.9A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8 2.8c0 6-8 10.9-8 10.9z\"/></svg><svg class=\"ds-heart\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-10.9A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8 2.8c0 6-8 10.9-8 10.9z\"/></svg><svg class=\"ds-heart is-empty\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-10.9A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8 2.8c0 6-8 10.9-8 10.9z\"/></svg></div><div class=\"ds-score\" aria-live=\"polite\"><span class=\"ds-combo\">10 連擊</span><span class=\"ds-score-label\">分數</span><span class=\"ds-score-value ds-num\">325</span></div></div>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-hud { display: flex; align-items: center; justify-content: space-between; width: 360px; padding: 4px 16px 8px; background: var(--ground, #f7f7fb); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-hearts { display: inline-flex; gap: 2px; } .ds-heart { fill: #e5484d; stroke: #e5484d; stroke-width: 1.5; transition: fill var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), stroke var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-heart.is-empty { fill: transparent; stroke: var(--line-strong, #cbd5e1); } .ds-score { display: flex; align-items: baseline; gap: 8px; } .ds-combo { padding: 2px 8px; border-radius: 999px; background: var(--g-soft); color: var(--g-strong); font-size: 0.75rem; font-weight: 700; } .ds-score-label { font-size: 0.8125rem; color: var(--ink-3, #475569); } .ds-score-value { display: inline-block; min-width: 2ch; font-size: 2rem; font-weight: 700; line-height: 1; text-align: right; color: var(--ink, #0f172a); }"
+    },
+    {
+      "name": "Result Sheet（分數區）",
+      "kind": "custom",
+      "refersTo": "result-sheet",
+      "description": "結算面板的上半：遊戲名、Rubik 大分數、斜放的「新紀錄」章、三格統計與「再來一局」主按鈕。",
+      "html": "<section class=\"ds-game ds-result\" aria-labelledby=\"ds-result-title\"><h2 id=\"ds-result-title\" class=\"ds-result-title\">這局結束</h2><p class=\"ds-result-game\">疊高塔</p><div class=\"ds-result-row\"><p class=\"ds-result-score ds-num\">325</p><span class=\"ds-stamp\">新紀錄</span></div><dl class=\"ds-stats\"><div class=\"ds-stat\"><dt>到達</dt><dd>第 4 關</dd></div><div class=\"ds-stat\"><dt>你的最佳</dt><dd class=\"ds-num\">325</dd></div><div class=\"ds-stat\"><dt>用時</dt><dd class=\"ds-num\">2:14</dd></div></dl><button type=\"button\" class=\"ds-btn ds-btn-primary ds-again\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/></svg>再來一局</button></section>",
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; box-shadow: 0 10px 24px -12px var(--g-strong, var(--brand, #6d28d9)); } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-result { width: 360px; padding: 24px 20px 20px; border-radius: 24px; background: var(--surface, #ffffff); box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-align: center; } .ds-result-title { margin: 0; font-size: 1.25rem; font-weight: 900; line-height: 1.25; } .ds-result-game { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--g-strong); } .ds-result-row { position: relative; display: flex; justify-content: center; align-items: center; margin: 8px 0 16px; } .ds-result-score { margin: 0; font-size: 4rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; } .ds-stamp { position: absolute; top: 0; right: 24px; padding: 4px 10px; border-radius: 8px; background: var(--g-strong); color: #ffffff; font-size: 0.8125rem; font-weight: 900; transform: rotate(8deg); box-shadow: 0 6px 14px -6px var(--g-strong); } .ds-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 20px; border-block: 1px solid var(--line, #e2e8f0); } .ds-stat { padding: 12px 4px; } .ds-stat + .ds-stat { border-left: 1px solid var(--line, #e2e8f0); } .ds-stat dt { font-size: 0.75rem; color: var(--ink-3, #475569); } .ds-stat dd { margin: 0; font-size: 1.0625rem; font-weight: 700; } .ds-again { width: 100%; }"
+    },
+    {
+      "name": "Home Top Bar",
+      "kind": "nav",
+      "refersTo": "icon-button",
+      "description": "首頁頂列：左邊 Rubik 對決紫字標與「一局就好。」標語基線對齊，右邊靜音圖示鈕（圖示對齊內容右緣）。",
+      "html": "<header class=\"ds-top\"><div class=\"ds-brand\"><h1 class=\"ds-wordmark\">PKGG</h1><p class=\"ds-tagline\">一局就好。</p></div><button type=\"button\" class=\"ds-icon-btn\" aria-label=\"靜音\" aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H3v6h3l5 4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6\"/><path d=\"M18.5 6a8 8 0 0 1 0 12\"/></svg></button></header>",
+      "css": ".ds-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 360px; padding: 4px 0 8px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-brand { display: flex; align-items: baseline; gap: 12px; } .ds-wordmark { margin: 0; font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--brand, #6d28d9); } .ds-tagline { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--ink-3, #475569); } .ds-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2, #334155); cursor: pointer; transition: background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-icon-btn:hover { background: rgb(15 23 42 / 0.06); } .ds-icon-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "擦得發亮的遊戲牆",
+    "overview": "PKGG 照小遊戲網站的標準做法：打開就是遊戲牆，點封面就開局。不加主題包裝，也不玩刻意的怪招，而是把慣例做到精品水準：牆面、分類、點了馬上玩的流程對標 Poki；字體、留白、結算與分享的收尾對標 NYT Games。整個系統是一面微藍紙白的牆，上面掛著六張各自帶色的遊戲卡；平台本身退到後面，讓每款遊戲的顏色和畫面當主角。\n\n密度以「手機一屏看完」為準：390 寬的手機上兩欄六張封面全部進第一屏，桌機三欄、最寬 1080px。遊戲頁是一條最寬 560px 的直式欄位，桌機時整頁鋪上那款遊戲的淺色，欄位像一台浮起來的掌機。圓角大方（卡片 16px、大面板 24px、控制項一律膠囊形），陰影柔和、分兩層、用偏冷的墨藍色，不用純黑。\n\n動畫是回饋，不是裝飾：大面積的進場用 expo.out 快速落定，退場用 power2.in 乾脆收走，帶過衝的 back.out 只留給點擊、翻牌、蓋章、分數跳動這種「有事發生」的小物件。招牌時刻是過關後的強化卡三選一：發牌、翻面、選一張、其餘兩張翻回背面收走。確定拒絕的視覺：大標語加一排功能介紹的行銷式首頁、以通用圖示或圖庫圖充當遊戲封面、台語風格之類的主題包裝。",
+    "keyCharacteristics": [
+      "微藍紙白底上的白色卡片；一款遊戲一組顏色（base／strong／soft），平台紫只管平台層。",
+      "自繪 SVG 封面，畫的是那款遊戲裡真的會出現的東西。",
+      "中文用 Noto Sans TC 粗體（名稱 900、標籤 700），數字一律 Rubik 等寬數字。",
+      "卡片 16px、大面板 24px、控制項膠囊形；三階柔和墨藍陰影加同色光暈。",
+      "GSAP 動畫：expo.out 進場、power2.in 退場、back.out 只給小物件的彈跳。",
+      "手機直拿、單手可玩：點擊範圍至少 44px，主要按鈕 52–56px。"
+    ],
+    "rules": [
+      {
+        "name": "The Game Owns Its Colour Rule",
+        "body": "進到 `[data-game]` 範圍，所有彩色都來自那款遊戲的一組變數；平台紫只留在首頁的平台層和全站焦點環。主按鈕寫成 `var(--g-strong, var(--brand))`，同一個元件在遊戲外是紫色、在遊戲裡就是遊戲色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Strong Carries Text Rule",
+        "body": "白字只放在 `--g-strong` 或對決紫上；`--g` 只拿來畫圖，不墊文字；`--g-soft` 與白底上的彩色字一律用 `--g-strong`。",
+        "section": "colors"
+      },
+      {
+        "name": "The Numbers Are Rubik Rule",
+        "body": "獨立出現的數字（分數、最佳、倒數、時間、遊玩次數、本局編號）一律套 `.num`：Rubik 加等寬數字，跳動時寬度不晃。夾在中文句子裡的數字（「第 3 關」）跟著 Noto Sans TC。",
+        "section": "typography"
+      },
+      {
+        "name": "The Heavy Names Rule",
+        "body": "中文只用三個字重：名稱與標題 900、標籤與按鈕 700、內文 400；Rubik 數字用 500–800。不用細字。",
+        "section": "typography"
+      },
+      {
+        "name": "The One Column Rule",
+        "body": "遊戲頁永遠是一條最寬 560px 的直式欄位，桌機也不改成橫式版面；多出來的空間交給 `--g-soft` 鋪底。",
+        "section": "layout"
+      },
+      {
+        "name": "The Three-Step Lift Rule",
+        "body": "介面陰影只有三階：靜止用 shadow-1、懸停與桌機遊戲欄位用 shadow-2、scrim 之上的對話層用 shadow-3。不另外發明陰影值。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ink-Tinted Shadow Rule",
+        "body": "介面上的灰階陰影與 scrim 用夜墨藍調透明度；彩色實心元素的陰影用自己的 `--g-strong` 染色、負擴散。遊戲棋盤內的立體材質（例如疊高塔板子的上亮下暗內陰影）屬於遊戲本身，不受這條限制。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Inset Hairline Rule",
+        "body": "安靜的白色容器用 1.5px 的內框線畫邊，不加陰影；只有分隔線（結算的三格統計）用 1px 實線。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pill Control Rule",
+        "body": "按鈕、圖示鈕、篩選鈕和所有標籤都是膠囊形；卡片和面板用 16px／24px，不做成膠囊。",
+        "section": "shapes"
+      },
+      {
+        "name": "The Spring Is Earned Rule",
+        "body": "會過衝的彈性只來自 GSAP 的 back.out，而且只給小物件的回饋（點擊、翻牌、蓋章、分數與心的彈跳、棋子冒出）；卡片牆、面板、對話層的進場一律 expo.out。CSS 只有一條不過衝的 `--ease-out`，不新增帶過衝的 cubic-bezier token。",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do 在元件裡只讀 `--g`／`--g-strong`／`--g-soft`，把顏色交給外層的 `[data-game]`；新增第七款遊戲時，只要在 base.css 加一行那款遊戲的變數。",
+      "Do 把白字放在 `--g-strong` 或對決紫上；`--g-soft` 與白底上的彩色字用 `--g-strong`。",
+      "Do 為每款遊戲自繪一張 200×150 的 SVG 封面，畫那款遊戲裡真的會出現的元素，只用它自己的三個顏色加白。",
+      "Do 為所有獨立數字加上 `.num`（Rubik、等寬數字）。",
+      "Do 只用 shadow-1／2／3 三階陰影；彩色實心元素改墊同色、負擴散的光暈。",
+      "Do 大面積進場用 expo.out、退場用 power2.in；GSAP 動畫一律包在 `useGsap()` 的 context 裡，並寫好 `reducedMotion` 的不位移分支。",
+      "Do 讓點擊範圍至少 44px，主要按鈕 52px，開始鈕 56px。",
+      "Do 讓狀態不只靠顏色辨識：答錯用空心圈、對錯用勾與叉的形狀。"
+    ],
+    "donts": [
+      "Don't 把文字放在 `--g` 上；它是畫圖用的顏色，琥珀色的 `--g` 上放白字根本讀不清。",
+      "Don't 在遊戲頁用平台紫當按鈕、徽章或標籤的顏色；遊戲裡的紫色只剩焦點環。",
+      "Don't 用通用圖示、圖庫圖或 emoji 當遊戲封面或介面圖示；介面圖示一律來自 Icon.vue 的 24×24、2px 線條自繪 SVG。",
+      "Don't 新增會過衝的 CSS cubic-bezier；彈性只交給 GSAP 的 back.out，而且只用在小物件的回饋。",
+      "Don't 更動強化卡「發牌 → 翻面 → 收牌」的時序與緩動，那是平台的招牌時刻。",
+      "Don't 在介面陰影或 scrim 用純黑；一律用夜墨藍 rgb(15 23 42) 調透明度。",
+      "Don't 加主題包裝或刻意的怪招（例如台語風格的主題）；照慣例做到精品水準就是這個系統的方向。"
+    ]
+  }
+}
