@@ -104,6 +104,14 @@ describe('接線', () => {
     expect(wrapper.text()).toContain('這局結束')
     expect(wrapper.text()).toContain('新紀錄')
     expect(JSON.parse(localStorage.getItem('pkgg:scores:v1')!).best.stack.score).toBe(11)
+
+    // 再來一局要換一個新的遊戲元件，不能沿用上一局的畫面狀態
+    const before = wrapper.findComponent({ name: 'PlaceholderGame' }).element
+    await byText('再來一局').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.count').exists()).toBe(true))
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'PlaceholderGame' }).element).not.toBe(before)
+    expect(wrapper.find('.score-value').text()).toBe('0')
   })
 
   it('找不到的遊戲顯示提示', async () => {
