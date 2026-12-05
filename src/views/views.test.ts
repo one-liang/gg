@@ -6,6 +6,12 @@ import App from '../App.vue'
 import HomeView from './HomeView.vue'
 import PlayView from './PlayView.vue'
 
+// 這裡測的是平台接線，不是玩法：把疊高塔換成用按鈕模擬事件的佔位玩法。
+vi.mock('../games/stack/Game.vue', async () => ({
+  __esModule: true,
+  default: (await import('../components/PlaceholderGame.vue')).default,
+}))
+
 // 測試環境模擬「偏好減少動態」：選卡與結算不跑長動畫，流程比較好驗證。
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -66,7 +72,8 @@ describe('接線', () => {
   })
 
   it('遊戲頁：開始 → 倒數 → 玩 → 過關選卡 → 扣光心結束並存分數', async () => {
-    vi.useFakeTimers()
+    // 只假造計時器，不假造時鐘：Vue 會忽略時間戳早於監聽器掛上的事件
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
     const { wrapper } = await mountAt('/play/stack?seed=4F2A-91C0')
     expect(wrapper.text()).toContain('本局編號 4F2A-91C0')
 
