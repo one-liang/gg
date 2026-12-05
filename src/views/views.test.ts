@@ -114,6 +114,21 @@ describe('接線', () => {
     expect(wrapper.find('.score-value').text()).toBe('0')
   })
 
+  it('0 分結束不顯示新紀錄', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    const { wrapper } = await mountAt('/play/stack?seed=4F2A-91C0')
+    const byText = (label: string) => wrapper.findAll('button').find((b) => b.text().includes(label))!
+    await byText('開始這一局').trigger('click')
+    await vi.advanceTimersByTimeAsync(3000)
+    vi.useRealTimers()
+    await vi.waitFor(() => expect(wrapper.text()).toContain('進行中'))
+
+    for (let i = 0; i < 3; i++) await byText('扣一顆心').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('這局結束')
+    expect(wrapper.text()).not.toContain('新紀錄')
+  })
+
   it('找不到的遊戲顯示提示', async () => {
     const { wrapper } = await mountAt('/play/nope')
     expect(wrapper.text()).toContain('找不到這款遊戲')
