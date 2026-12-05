@@ -244,5 +244,7 @@ a {
   *::after {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
+    /* 無限循環的動畫只跑一次，不然 1ms 一圈會變成閃爍 */
+    animation-iteration-count: 1 !important;
   }
 }
