@@ -25,3 +25,6 @@ dist-ssr
 
 # 測試覆蓋率
 coverage
+
+# impeccable 決策頁的暫存狀態
+.impeccable/questions/

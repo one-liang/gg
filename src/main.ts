@@ -1,6 +1,7 @@
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './App.vue'
+import './styles/base.css'
 import { installSoundUnlock } from './core/sound'
 import { router } from './router'
 import { getSound } from './stores/settings'
