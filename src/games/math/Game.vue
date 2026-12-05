@@ -616,7 +616,7 @@ defineExpose<GameHandle>({
   transition:
     background-color var(--dur-2) var(--ease-out),
     box-shadow var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-spring);
+    transform var(--dur-2) var(--ease-out);
 }
 
 .pip.now {

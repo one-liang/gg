@@ -32,3 +32,6 @@ coverage
 # Claude Code 的暫存工作樹與本機設定
 .claude/worktrees/
 .claude/settings.local.json
+
+# Playwright 測試的暫存截圖與紀錄
+.playwright-mcp/

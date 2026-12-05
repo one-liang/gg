@@ -682,7 +682,7 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
         :aria-valuemax="total"
         :aria-valuenow="resolved"
       >
-        <span class="meter-fill" :style="{ width: `${progressPct}%` }"></span>
+        <span class="meter-fill" :style="{ transform: `scaleX(${progressPct / 100})` }"></span>
       </div>
       <span class="left num">{{ ui.targetsLeft(targetsLeft) }}</span>
     </div>
@@ -855,10 +855,13 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
 
 .meter-fill {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--g-strong);
-  transition: width var(--dur-2) var(--ease-out);
+  /* 用 scaleX 而不是 width，避免每次更新都重新排版 */
+  transform-origin: 0 50%;
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .left {

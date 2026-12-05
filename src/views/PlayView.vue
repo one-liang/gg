@@ -230,7 +230,8 @@ watch(visibility, (v) => {
   if (v === 'hidden') run?.pause()
 })
 
-watch(() => route.params.id, () => setupRun(), { immediate: true })
+// 換遊戲或換本局編號（例如在同一頁打開別人分享的連結）都重新開一局
+watch([() => route.params.id, () => route.query.seed], () => setupRun(), { immediate: true })
 onUnmounted(teardownRun)
 </script>
 
@@ -649,9 +650,11 @@ onUnmounted(teardownRun)
 }
 
 @media (min-width: 720px) {
+  /* 桌機：置中的直式欄位，上下留白，不貼齊視窗邊緣 */
   .play {
-    height: min(100dvh, 920px);
-    margin-block: max(0px, calc((100dvh - 920px) / 2));
+    height: min(calc(100dvh - 48px), 920px);
+    /* 只設上邊距：下方自然留出同樣的空間，整頁不會多出捲軸 */
+    margin-top: max(24px, calc((100dvh - 920px) / 2));
     border-radius: var(--r-24);
     box-shadow: var(--shadow-2);
   }
