@@ -98,6 +98,12 @@ html {
   scrollbar-color: var(--line-strong) transparent;
 }
 
+/* 首頁篩選後頁面會變短，捲軸跟著出現、消失，整頁會左右跳一下：先把捲軸的位置留好。
+   遊戲頁是一整個畫面高，不會捲動，留了反而多一條空白，所以只在首頁留。 */
+html:has(.home) {
+  scrollbar-gutter: stable;
+}
+
 body {
   min-height: 100dvh;
   overscroll-behavior-y: none;
