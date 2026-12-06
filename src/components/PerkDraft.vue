@@ -203,7 +203,6 @@ function choose(id: string) {
   border-radius: var(--r-16);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: var(--shadow-3);
 }
 
 /* 正面跟背面是同一張牌：上半是遊戲色的條紋圖框，下半是牌名和效果 */
@@ -235,7 +234,7 @@ function choose(id: string) {
 }
 
 .perk:not(:disabled):hover .front {
-  box-shadow: 0 0 0 3px var(--g), var(--shadow-3);
+  box-shadow: 0 0 0 3px var(--g);
 }
 
 .badge {
@@ -246,7 +245,6 @@ function choose(id: string) {
   border-radius: 50%;
   background: var(--surface);
   color: var(--g-strong);
-  box-shadow: 0 4px 10px -4px rgb(15 23 42 / 0.35);
 }
 
 .name {

@@ -735,7 +735,7 @@ defineExpose<GameHandle>({
   padding: 6px;
   border-radius: var(--r-24);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
 /* 整格都是點擊範圍（含間隙），色塊畫在內側 */
@@ -823,7 +823,7 @@ defineExpose<GameHandle>({
   border-radius: 50%;
   background: var(--surface);
   color: var(--danger);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
 .float-anchor {
@@ -845,7 +845,7 @@ defineExpose<GameHandle>({
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: var(--shadow-2);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
 .floater.guard {

@@ -485,7 +485,6 @@ onUnmounted(teardownRun)
   aspect-ratio: 4 / 3;
   border-radius: var(--r-24);
   overflow: hidden;
-  box-shadow: var(--shadow-1);
 }
 
 .intro h1 {
@@ -621,7 +620,6 @@ onUnmounted(teardownRun)
   border-radius: 50%;
   background: var(--g-strong);
   color: #ffffff;
-  box-shadow: 0 12px 28px -12px var(--g-strong);
 }
 
 .clear-text {
@@ -643,7 +641,6 @@ onUnmounted(teardownRun)
   padding: var(--sp-24);
   border-radius: var(--r-24);
   background: var(--surface);
-  box-shadow: var(--shadow-3);
   text-align: center;
 }
 
@@ -668,7 +665,8 @@ onUnmounted(teardownRun)
     /* 只設上邊距：下方自然留出同樣的空間，整頁不會多出捲軸 */
     margin-top: max(24px, calc((100dvh - 920px) / 2));
     border-radius: var(--r-24);
-    box-shadow: var(--shadow-2);
+    /* 不用陰影：遊戲區常跟整頁一樣是淺色，靠一道淡墨色框線畫出欄位的輪廓 */
+    border: 1.5px solid rgb(15 23 42 / 0.08);
   }
 }
 </style>

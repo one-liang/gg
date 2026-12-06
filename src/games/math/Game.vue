@@ -681,7 +681,7 @@ defineExpose<GameHandle>({
   padding: var(--sp-20) var(--sp-20) var(--sp-16);
   border-radius: var(--r-24);
   background: var(--surface);
-  box-shadow: var(--shadow-2);
+  box-shadow: inset 0 0 0 1.5px var(--line);
   text-align: center;
   will-change: transform;
   transition:
@@ -691,22 +691,16 @@ defineExpose<GameHandle>({
 
 .card.frozen {
   background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 72%);
-  box-shadow:
-    var(--shadow-2),
-    inset 0 0 0 2px #7dd3fc;
+  box-shadow: inset 0 0 0 2px #7dd3fc;
 }
 
 .card.right {
-  box-shadow:
-    var(--shadow-2),
-    inset 0 0 0 2px color-mix(in oklab, var(--success) 45%, #ffffff);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--success) 45%, #ffffff);
 }
 
 .card.wrong,
 .card.timeout {
-  box-shadow:
-    var(--shadow-2),
-    inset 0 0 0 2px color-mix(in oklab, var(--danger) 45%, #ffffff);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--danger) 45%, #ffffff);
 }
 
 .ring {
@@ -863,9 +857,7 @@ defineExpose<GameHandle>({
   height: 56px;
   border-radius: 50%;
   color: #ffffff;
-  box-shadow:
-    0 0 0 4px var(--surface),
-    var(--shadow-1);
+  box-shadow: 0 0 0 4px var(--surface);
   transform: rotate(-8deg);
 }
 
@@ -932,9 +924,7 @@ defineExpose<GameHandle>({
   font-size: var(--fs-24);
   font-weight: 900;
   line-height: 1;
-  box-shadow:
-    var(--shadow-1),
-    inset 0 0 0 1.5px var(--line);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
   cursor: pointer;
   touch-action: manipulation;
   transition:
@@ -972,16 +962,12 @@ defineExpose<GameHandle>({
 
 .answer.is-answer {
   background: color-mix(in oklab, var(--success) 8%, #ffffff);
-  box-shadow:
-    var(--shadow-1),
-    inset 0 0 0 3px var(--success);
+  box-shadow: inset 0 0 0 3px var(--success);
 }
 
 .answer.is-wrong {
   background: color-mix(in oklab, var(--danger) 7%, #ffffff);
-  box-shadow:
-    var(--shadow-1),
-    inset 0 0 0 3px var(--danger);
+  box-shadow: inset 0 0 0 3px var(--danger);
 }
 
 /* 鍵盤提示只在有滑鼠的裝置上出現 */
@@ -1017,9 +1003,7 @@ defineExpose<GameHandle>({
   }
 
   .answer:not(.is-answer):not(.is-wrong):hover {
-    box-shadow:
-      var(--shadow-2),
-      inset 0 0 0 1.5px var(--line-strong);
+    box-shadow: inset 0 0 0 1.5px var(--ink-4);
   }
 
   .skip-btn:hover {
