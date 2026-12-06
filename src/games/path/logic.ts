@@ -34,13 +34,6 @@ export type MoveKind = 'extend' | 'retract' | 'invalid'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
-export interface Hint {
-  /** 目前的線保留前幾格還解得開（等於線長代表不必退回）。 */
-  keep: number
-  /** 從保留的位置接下去該走的格子。 */
-  steps: number[]
-}
-
 /** 前五關的盤面；手機 375 寬時一格仍有 44px 以上，所以寬度最多 6 格。 */
 const STAGES: readonly StageSpec[] = [
   { cols: 4, rows: 4, obstacles: 0 },
@@ -54,7 +47,6 @@ export const MAX_OBSTACLES = 6
 const MAX_ATTEMPTS = 40
 const STARTS_PER_LAYOUT = 4
 const SEARCH_BUDGET = 4000
-const HINT_BUDGET = 20000
 
 /** 第 n 關的盤面大小與障礙數；第 6 關起盤面不再變大，障礙慢慢加到上限。 */
 export function stageSpec(stage: number): StageSpec {
@@ -67,12 +59,12 @@ export function stageSpec(stage: number): StageSpec {
 
 /**
  * 每題的時間（毫秒）：10 秒加上每格 1.25 秒，4×4 剛好 30 秒；
- * 第 6 關起每關少 5%，最少剩 75%；「多一點時間」每層 +10 秒。
+ * 第 6 關起每關少 5%，最少剩 75%。
  */
-export function timeLimitMs(stage: number, open: number, moreTimeStacks = 0): number {
+export function timeLimitMs(stage: number, open: number): number {
   const base = 10 + open * 1.25
   const factor = stage > STAGES.length ? Math.max(0.75, 1 - 0.05 * (stage - STAGES.length)) : 1
-  return Math.round(base * factor + 10 * Math.max(0, moreTimeStacks)) * 1000
+  return Math.round(base * factor) * 1000
 }
 
 /** 解開一題的分數：50 + 每格 5 分 + 每剩 1 秒 3 分。 */
@@ -368,41 +360,4 @@ export function generateFromSpec(spec: StageSpec, rng: Rng): Puzzle {
 
 export function generatePuzzle(stage: number, rng: Rng): Puzzle {
   return generateFromSpec(stageSpec(stage), rng)
-}
-
-// ── 提示 ─────────────────────────────────────────────
-
-/**
- * 找出目前的線最長還能保留到哪裡（之後仍解得開），以及從那裡接下去的 count 步。
- * 和內建解答相同的前綴一定解得開；更長的前綴用搜尋確認（越長越難接，所以可以二分）。
- */
-export function findHint(puzzle: Puzzle, path: readonly number[], count = 3, budget = HINT_BUDGET): Hint {
-  const { cols, rows, blocked, solution, open } = puzzle
-  let matched = 0
-  while (matched < path.length && path[matched] === solution[matched]) matched++
-  matched = Math.max(1, matched)
-  let best: Hint = { keep: matched, steps: solution.slice(matched) }
-
-  if (path.length > matched && isValidPath(puzzle, path)) {
-    const adj = adjacency(cols, rows, blocked)
-    const restAfter = (k: number) => completePath(adj, blocked, open, path.slice(0, k), budget)?.slice(k) ?? null
-    const whole = restAfter(path.length)
-    if (whole) {
-      best = { keep: path.length, steps: whole }
-    } else {
-      let lo = matched
-      let hi = path.length
-      while (hi - lo > 1) {
-        const mid = (lo + hi) >> 1
-        const rest = restAfter(mid)
-        if (rest) {
-          lo = mid
-          best = { keep: mid, steps: rest }
-        } else {
-          hi = mid
-        }
-      }
-    }
-  }
-  return { keep: best.keep, steps: best.steps.slice(0, count) }
 }

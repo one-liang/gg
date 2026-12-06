@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 神機妙算：算式出現就判斷對或錯。每關 8 題，每題有自己的倒數；
-// 答錯或超時扣一顆心並亮出正確答案，然後換下一題（超時、跳過也算一題）。
+// 答錯或超時扣一顆心並亮出正確答案，然後換下一題（超時也算一題）。
 import { gsap } from 'gsap'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import Icon from '../../components/Icon.vue'
@@ -9,8 +9,6 @@ import type { GameHandle, GameHost } from '../../core/game'
 import { t } from '../../i18n/zh-Hant'
 import Mark from './Mark.vue'
 import {
-  DOUBLE_QUESTIONS,
-  FREEZE_MS,
   QUESTIONS_PER_STAGE,
   generateStage,
   isTwoOps,
@@ -20,9 +18,8 @@ import {
   type Question,
   type Token,
 } from './logic'
-import type { MathPerk } from './meta'
 
-const props = defineProps<{ host: GameHost<MathPerk> }>()
+const props = defineProps<{ host: GameHost }>()
 const ui = t.games.math.ui
 
 const TOTAL = QUESTIONS_PER_STAGE
@@ -35,16 +32,15 @@ const RIGHT_HOLD_MS = 320
 const STREAK_HOLD_MS = 640
 /** 答錯或超時後停多久，讓玩家看清楚正確答案。 */
 const MISS_HOLD_MS = 1150
-const SKIP_HOLD_MS = 80
 /** 卡片離場的時間，離場完才出下一題。 */
 const EXIT_MS = 240
 /** 每連對幾題慶祝一次。 */
 const STREAK_STEP = 5
 
 type Mode = 'idle' | 'ask' | 'reveal'
-type OutcomeKind = 'right' | 'wrong' | 'timeout' | 'skip'
-type Pip = 'pending' | 'right' | 'wrong' | 'skip'
-type Exit = 'up' | 'down' | 'left'
+type OutcomeKind = 'right' | 'wrong' | 'timeout'
+type Pip = 'pending' | 'right' | 'wrong'
+type Exit = 'up' | 'down'
 interface Outcome {
   kind: OutcomeKind
   points: number
@@ -57,13 +53,11 @@ interface Timer {
 }
 
 const OP_WORDS: Record<Op, string> = { '+': ui.plus, '−': ui.minus, '×': ui.times, '÷': ui.divide }
-const KEYS: Record<string, 'no' | 'yes' | 'skip'> = {
+const KEYS: Record<string, 'no' | 'yes'> = {
   ArrowLeft: 'no',
   KeyF: 'no',
   ArrowRight: 'yes',
   KeyJ: 'yes',
-  ArrowDown: 'skip',
-  KeyS: 'skip',
 }
 
 const board = ref<HTMLElement | null>(null)
@@ -79,30 +73,20 @@ const question = shallowRef<Question | null>(null)
 const index = ref(0)
 const pips = ref<Pip[]>(freshPips())
 const outcome = ref<Outcome | null>(null)
-/** 玩家按了哪一邊（true = 對）；超時或跳過是 null。 */
+/** 玩家按了哪一邊（true = 對）；超時是 null。 */
 const picked = ref<boolean | null>(null)
-const skipsLeft = ref(0)
-const doubleLeft = ref(0)
-const frozen = ref(false)
-const freezeSeconds = ref(0)
 const live = ref('')
 
 let running = false
 let stage = 1
 let questions: Question[] = []
-let moreTime = 0
 let limit = 0
 let remaining = 0
-let freezeLeft = 0
 let timers: Timer[] = []
-/** 每次 start／destroy 加一，讓延後執行的第一題知道自己是否已經過期。 */
-let generation = 0
 
 const canAnswer = computed(() => mode.value === 'ask')
 /** 畫面上的算式是錯的：亮出時劃掉錯的數字，在上面寫上正確答案。 */
-const showFix = computed(
-  () => !!question.value && !!outcome.value && outcome.value.kind !== 'skip' && !question.value.correct,
-)
+const showFix = computed(() => !!question.value && !!outcome.value && !question.value.correct)
 /** 依算式長度挑字級，長算式也不會超出卡片。 */
 const sizeClass = computed(() => {
   const q = question.value
@@ -140,8 +124,6 @@ function describe(q: Question, o: Outcome, words = false): string {
       return ui.wrong(solved(q, words), q.correct)
     case 'timeout':
       return ui.timeout(solved(q, words), q.correct)
-    case 'skip':
-      return ui.skipped
   }
 }
 
@@ -152,7 +134,7 @@ function announce(q: Question, o: Outcome): string {
 function answerState(saysTrue: boolean): string | undefined {
   const q = question.value
   const o = outcome.value
-  if (mode.value !== 'reveal' || !q || !o || o.kind === 'skip') return undefined
+  if (mode.value !== 'reveal' || !q || !o) return undefined
   if (saysTrue === q.correct) return 'is-answer'
   if (picked.value === saysTrue) return 'is-wrong'
   return undefined
@@ -184,18 +166,7 @@ function tick(_time: number, deltaMs: number) {
   const dt = Math.min(deltaMs, MAX_FRAME_MS)
   if (timers.length) runTimers(dt)
   if (!running || mode.value !== 'ask') return
-
-  let spend = dt
-  if (freezeLeft > 0) {
-    const used = Math.min(freezeLeft, spend)
-    freezeLeft -= used
-    spend -= used
-    const seconds = Math.ceil(freezeLeft / 1000)
-    if (seconds !== freezeSeconds.value) freezeSeconds.value = seconds
-    if (freezeLeft <= 0) frozen.value = false
-  }
-  if (spend <= 0) return
-  remaining = Math.max(0, remaining - spend)
+  remaining = Math.max(0, remaining - dt)
   drawTimer()
   if (remaining <= 0) timeUp()
 }
@@ -215,36 +186,26 @@ function drawTimer() {
 function showQuestion(i: number) {
   const q = questions[i]
   if (!q) return
-  const { host } = props
   index.value = i
   question.value = q
   outcome.value = null
   picked.value = null
-  limit = timeLimitMs(stage, moreTime, isTwoOps(q))
+  limit = timeLimitMs(stage, isTwoOps(q))
   remaining = limit
-  // 「時間暫停」在下一題開始時用掉：這一題的倒數先停住 5 秒
-  freezeLeft = host.run.hasPerk('freeze') && host.run.consumePerk('freeze') ? FREEZE_MS : 0
-  frozen.value = freezeLeft > 0
-  freezeSeconds.value = Math.ceil(freezeLeft / 1000)
   mode.value = 'ask'
   drawTimer()
   enterCard()
-  const say = ui.say(spoken(q.tokens, q.shown))
-  live.value = frozen.value ? `${ui.frozen(freezeSeconds.value)}。${say}` : say
+  live.value = ui.say(spoken(q.tokens, q.shown))
 }
 
 function settle(kind: OutcomeKind, points = 0, streak = 0) {
   const q = question.value
   mode.value = 'reveal'
-  frozen.value = false
-  freezeLeft = 0
   pips.value[index.value] = kind === 'timeout' ? 'wrong' : kind
-  // 「雙倍分數」不論對錯，每出完一題就少一題
-  if (doubleLeft.value > 0) doubleLeft.value -= 1
   const o = { kind, points, streak }
   outcome.value = o
   if (q) live.value = announce(q, o)
-  if (kind !== 'skip') popStamp()
+  popStamp()
 }
 
 function answer(saysTrue: boolean) {
@@ -259,7 +220,7 @@ function onRight() {
   const { host } = props
   host.report({ type: 'hit' })
   const combo = host.run.snapshot.combo
-  const points = scoreFor({ remainingMs: remaining, limitMs: limit, combo, doubled: doubleLeft.value > 0 })
+  const points = scoreFor({ remainingMs: remaining, limitMs: limit, combo })
   host.report({ type: 'score', points })
   host.sound.play('success')
   const milestone = combo > 0 && combo % STREAK_STEP === 0
@@ -281,20 +242,6 @@ function onMiss(kind: 'wrong' | 'timeout') {
 function timeUp() {
   picked.value = null
   onMiss('timeout')
-}
-
-function skip() {
-  const { host } = props
-  if (!running || mode.value !== 'ask' || skipsLeft.value <= 0) return
-  if (!host.run.consumePerk('skip')) {
-    skipsLeft.value = 0
-    return
-  }
-  skipsLeft.value = host.run.perkStacks('skip')
-  host.sound.play('tap')
-  picked.value = null
-  settle('skip')
-  after(SKIP_HOLD_MS, () => leave('left'))
 }
 
 /** 這一題結束：最後一題就過關（卡片留著給玩家看），否則卡片離場、出下一題。 */
@@ -342,8 +289,7 @@ function exitCard(dir: Exit) {
   let vars: gsap.TweenVars
   if (props.host.reducedMotion) vars = { opacity: 0 }
   else if (dir === 'up') vars = { y: -72, scale: 0.98, opacity: 0 }
-  else if (dir === 'down') vars = { y: 28, opacity: 0 }
-  else vars = { x: -80, rotation: -4, opacity: 0 }
+  else vars = { y: 28, opacity: 0 }
   animate(() => gsap.to(el, { ...vars, duration: EXIT_MS / 1000, ease: 'power2.in', overwrite: 'auto' }))
 }
 
@@ -423,12 +369,10 @@ function onKey(e: KeyboardEvent) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   const action = KEYS[e.code]
   if (!action || !running || mode.value !== 'ask') return
-  if (action === 'skip' && skipsLeft.value <= 0) return
   const target = e.target
   if (target instanceof Element && target.closest('input, textarea, [contenteditable="true"]')) return
   e.preventDefault()
-  if (action === 'skip') skip()
-  else answer(action === 'yes')
+  answer(action === 'yes')
 }
 
 onMounted(() => {
@@ -446,20 +390,10 @@ defineExpose<GameHandle>({
     const { host } = props
     stage = n
     questions = generateStage(host.stageRng(), n)
-    moreTime = host.run.perkStacks('moreTime')
-    skipsLeft.value = host.run.perkStacks('skip')
-    // 「雙倍分數」在關卡開始時用掉：接下來 5 題分數加倍
-    doubleLeft.value = host.run.hasPerk('double') && host.run.consumePerk('double') ? DOUBLE_QUESTIONS : 0
     pips.value = freshPips()
     timers = []
     running = true
-    // 過關選卡後，平台是在選卡動畫的 onComplete 裡呼叫 start，那時 GSAP 的「目前 context」是選卡元件的；
-    // 直接在這裡建動畫，整個遊戲的 context 會被收進選卡元件，等它卸載時連我們的動畫一起 revert。
-    // 所以等這段呼叫結束（microtask）再出第一題。
-    const token = ++generation
-    queueMicrotask(() => {
-      if (token === generation) showQuestion(0)
-    })
+    showQuestion(0)
   },
   pause() {
     running = false
@@ -469,7 +403,6 @@ defineExpose<GameHandle>({
   },
   destroy() {
     running = false
-    generation += 1
     timers = []
   },
 })
@@ -490,19 +423,11 @@ defineExpose<GameHandle>({
         <span class="num" aria-hidden="true">{{ ui.progressShort(index + 1, TOTAL) }}</span>
         <span class="visually-hidden">{{ ui.progress(index + 1, TOTAL) }}</span>
       </p>
-      <p v-if="doubleLeft > 0" class="badge num">
-        <span aria-hidden="true">{{ ui.doubleLeft(doubleLeft) }}</span>
-        <span class="visually-hidden">{{ ui.doubleLabel(doubleLeft) }}</span>
-      </p>
     </div>
 
     <div class="stage">
-      <div ref="cardEl" class="card" :class="[sizeClass, outcome?.kind, { frozen }]">
+      <div ref="cardEl" class="card" :class="[sizeClass, outcome?.kind]">
         <span ref="ringEl" class="ring" aria-hidden="true"></span>
-        <p v-if="frozen" class="frost" aria-hidden="true">
-          <Icon name="snow" :size="14" :stroke="2.25" />
-          {{ ui.frozen(freezeSeconds) }}
-        </p>
         <div class="timer" aria-hidden="true"><div ref="fillEl" class="fill"></div></div>
 
         <p v-if="question" class="equation num" aria-hidden="true">
@@ -518,26 +443,10 @@ defineExpose<GameHandle>({
 
         <p class="feedback" aria-hidden="true">{{ feedback }}</p>
 
-        <span v-if="outcome && outcome.kind !== 'skip'" ref="stampEl" class="stamp" :class="outcome.kind" aria-hidden="true">
+        <span v-if="outcome" ref="stampEl" class="stamp" :class="outcome.kind" aria-hidden="true">
           <Icon v-if="outcome.kind === 'timeout'" name="clock" :size="28" :stroke="2.5" />
           <Mark v-else :kind="outcome.kind === 'right' ? 'check' : 'cross'" :size="30" :stroke="3" />
         </span>
-      </div>
-
-      <div class="skip-slot">
-        <button
-          v-if="skipsLeft > 0"
-          type="button"
-          class="skip-btn"
-          :aria-label="ui.skipLabel(skipsLeft)"
-          :aria-disabled="!canAnswer"
-          aria-keyshortcuts="ArrowDown S"
-          @click="skip"
-        >
-          <Icon name="skip" :size="18" />
-          {{ ui.skip(skipsLeft) }}
-          <kbd class="kbd" aria-hidden="true">S</kbd>
-        </button>
       </div>
     </div>
 
@@ -634,29 +543,10 @@ defineExpose<GameHandle>({
   box-shadow: inset 0 0 0 3px var(--danger);
 }
 
-.pip.skip {
-  background: var(--ink-4);
-  transform: scale(0.6);
-}
-
 .progress {
   font-size: var(--fs-15);
   font-weight: 700;
   color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  margin-left: auto;
-  padding: 0 var(--sp-12);
-  border-radius: var(--r-pill);
-  background: var(--g-strong);
-  color: #ffffff;
-  font-size: var(--fs-13);
-  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -689,11 +579,6 @@ defineExpose<GameHandle>({
     background-color var(--dur-2) var(--ease-out);
 }
 
-.card.frozen {
-  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 72%);
-  box-shadow: inset 0 0 0 2px #7dd3fc;
-}
-
 .card.right {
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--success) 45%, #ffffff);
 }
@@ -710,25 +595,6 @@ defineExpose<GameHandle>({
   border-radius: calc(var(--r-24) + 6px);
   opacity: 0;
   pointer-events: none;
-}
-
-.frost {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  background: #e0f2fe;
-  color: #075985;
-  font-size: var(--fs-12);
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 0 0 2px var(--surface);
-  transform: translate(-50%, -50%);
 }
 
 .timer {
@@ -755,14 +621,6 @@ defineExpose<GameHandle>({
   border-radius: inherit;
   background: var(--danger);
   opacity: var(--u, 0);
-}
-
-.card.frozen .fill {
-  background: #38bdf8;
-}
-
-.card.frozen .fill::after {
-  opacity: 0;
 }
 
 /* 固定高度：不同字級的題目，卡片一樣高，換題時不會跳動 */
@@ -870,37 +728,6 @@ defineExpose<GameHandle>({
   background: var(--danger);
 }
 
-/* ── 跳過 ── */
-
-.skip-slot {
-  display: flex;
-  justify-content: center;
-  min-height: var(--tap);
-}
-
-.skip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--tap);
-  padding: 0 var(--sp-16);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-size: var(--fs-15);
-  font-weight: 700;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  cursor: pointer;
-  transition:
-    transform var(--dur-1) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out);
-}
-
-.skip-btn:active:not([aria-disabled='true']) {
-  transform: scale(0.97);
-}
-
 /* ── 對／錯 ── */
 
 .answers {
@@ -1003,10 +830,6 @@ defineExpose<GameHandle>({
   }
 
   .answer:not(.is-answer):not(.is-wrong):hover {
-    box-shadow: inset 0 0 0 1.5px var(--ink-4);
-  }
-
-  .skip-btn:hover {
     box-shadow: inset 0 0 0 1.5px var(--ink-4);
   }
 }

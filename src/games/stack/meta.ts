@@ -1,16 +1,8 @@
 import type { GameMeta } from '../../core/game'
 
-export type StackPerk = 'widen' | 'slow' | 'insurance' | 'precision' | 'heal'
-
-export const stackMeta: GameMeta<StackPerk> = {
+export const stackMeta: GameMeta = {
   id: 'stack',
   skill: 'timing',
-  rulesVersion: 1,
-  perks: [
-    { id: 'widen' },
-    { id: 'slow' },
-    { id: 'insurance', maxStacks: 2 },
-    { id: 'precision', maxStacks: 2 },
-    { id: 'heal', instant: true, heal: 1 },
-  ],
+  // 2：拿掉強化卡，分數不跟有強化卡時的紀錄混在一起比
+  rulesVersion: 2,
 }

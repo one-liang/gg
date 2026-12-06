@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/rng'
 import {
-  ALLOWANCE_PER_STACK,
   BOARD_SIZES,
   FACES,
   MIN_BASE_LIMIT,
-  autoMatch,
   boardSize,
   coverOpen,
   createBoard,
@@ -17,7 +15,6 @@ import {
   mistakesLeft,
   moveFocus,
   pairsOf,
-  peekSeconds,
   type Board,
 } from './logic'
 
@@ -85,11 +82,6 @@ describe('翻錯上限', () => {
     expect(mistakeLimit(15, 8)).toBe(7)
     expect(mistakeLimit(15, 30)).toBe(MIN_BASE_LIMIT)
   })
-
-  it('「多一次機會」每層 +2', () => {
-    expect(mistakeLimit(6, 1, 1)).toBe(5 + ALLOWANCE_PER_STACK)
-    expect(mistakeLimit(15, 30, 3)).toBe(MIN_BASE_LIMIT + 3 * ALLOWANCE_PER_STACK)
-  })
 })
 
 describe('計分', () => {
@@ -99,17 +91,6 @@ describe('計分', () => {
     expect(matchPoints(4)).toBe(25)
     expect(matchPoints(7)).toBe(40)
     expect(matchPoints(20)).toBe(40)
-  })
-
-  it('「連擊加成」每層讓每級多 3 分', () => {
-    expect(matchPoints(1, 2)).toBe(10)
-    expect(matchPoints(2, 1)).toBe(18)
-    expect(matchPoints(7, 2)).toBe(10 + 11 * 6)
-  })
-
-  it('偷看每層 1 秒', () => {
-    expect(peekSeconds(0)).toBe(0)
-    expect(peekSeconds(2)).toBe(2)
   })
 })
 
@@ -174,27 +155,6 @@ describe('翻牌判定', () => {
     expect(flipCard(board, 0)).toEqual({ kind: 'ignored' })
     expect(flipCard(board, -1)).toEqual({ kind: 'ignored' })
     expect(flipCard(board, 99)).toEqual({ kind: 'ignored' })
-  })
-})
-
-describe('自動配對', () => {
-  it('配好一組，同一個種子選到同一組', () => {
-    const deal = dealBoard(createRng('auto'), 2)
-    const a = createBoard(deal, 6)
-    const b = createBoard(deal, 6)
-    const pa = autoMatch(a, createRng('auto/x'))
-    const pb = autoMatch(b, createRng('auto/x'))
-    expect(pa).toEqual(pb)
-    const [i, j] = pa!
-    expect(a.faces[i]).toBe(a.faces[j])
-    expect(a.states[i]).toBe('matched')
-    expect(a.matched).toBe(1)
-  })
-
-  it('不會直接替你配完最後一組', () => {
-    const board = createBoard(dealBoard(createRng('last'), 1), 5)
-    while (board.matched < board.pairs - 1) autoMatch(board, createRng(`n${board.matched}`))
-    expect(autoMatch(board, createRng('z'))).toBeNull()
   })
 })
 

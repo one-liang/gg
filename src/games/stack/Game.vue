@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 疊高塔：板子左右移動，點一下落下；超出下層的部分被切掉，越疊越窄。
-// 每 10 層一關；完全沒疊到扣一顆心（有「保險」就不扣），然後重放這一塊。
+// 每 10 層一關；完全沒疊到扣一顆心，然後重放這一塊。
 import { useElementSize } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
@@ -8,9 +8,8 @@ import { useGsap } from '../../composables/useGsap'
 import type { GameHandle, GameHost } from '../../core/game'
 import type { Rng } from '../../core/rng'
 import { t } from '../../i18n/zh-Hant'
-import type { StackPerk } from './meta'
 
-const props = defineProps<{ host: GameHost<StackPerk> }>()
+const props = defineProps<{ host: GameHost }>()
 
 const FLOORS_PER_STAGE = 10
 const SLAB_H = 26
@@ -20,6 +19,8 @@ const MAX_SPEED = 520
 /** 板子移到最邊邊時，畫面上至少還露出這麼多，讓它整塊移出塔外也看得到。 */
 const EDGE_PEEK = 14
 const MIN_OVERLAP = 3
+/** 落點跟下層差在這麼多像素以內，算完美對齊，不切邊。 */
+const PERFECT_TOLERANCE = 5
 
 interface Slab {
   id: number
@@ -59,10 +60,6 @@ const moving = reactive({ x: 0, w: 0, dir: 1 as -1 | 1, speed: BASE_SPEED, activ
 
 let running = false
 let stage = 1
-let tolerance = 5
-let slowFloors = 0
-let pendingWide = false
-let baseWidth = 0
 let rng: Rng | null = null
 let nextId = 1
 let respawnPending = false
@@ -88,13 +85,12 @@ function tone(f: number) {
 
 function ensureBase() {
   if (slabs.value.length) return
-  baseWidth = Math.round(Math.min(W.value * 0.6, 260))
+  const baseWidth = Math.round(Math.min(W.value * 0.6, 260))
   slabs.value = [{ id: nextId++, x: Math.round((W.value - baseWidth) / 2), w: baseWidth, floor: 0 }]
 }
 
 function speedFor() {
-  const s = Math.min(MAX_SPEED, BASE_SPEED * (1 + 0.12 * (stage - 1)) * (rng?.float(0.94, 1.06) ?? 1))
-  return slowFloors > 0 ? s * 0.5 : s
+  return Math.min(MAX_SPEED, BASE_SPEED * (1 + 0.12 * (stage - 1)) * (rng?.float(0.94, 1.06) ?? 1))
 }
 
 // 移動範圍比塔寬得多，板子能整塊錯開，才有「完全沒疊到」的可能
@@ -113,9 +109,7 @@ function placeMover() {
 function spawn() {
   const t0 = top.value
   if (!t0) return
-  const w = pendingWide ? baseWidth : t0.w
-  pendingWide = false
-  moving.w = w
+  moving.w = t0.w
   moving.dir = floor.value % 2 === 0 ? 1 : -1
   moving.x = moving.dir > 0 ? minX() : maxX()
   moving.speed = speedFor()
@@ -180,7 +174,7 @@ function drop() {
   moving.active = false
   const mx = moving.x
   const mw = moving.w
-  const perfect = Math.abs(mx - t0.x) <= tolerance && Math.abs(mw - t0.w) < 1
+  const perfect = Math.abs(mx - t0.x) <= PERFECT_TOLERANCE && Math.abs(mw - t0.w) < 1
   const l = perfect ? t0.x : Math.max(mx, t0.x)
   const r = perfect ? t0.x + t0.w : Math.min(mx + mw, t0.x + t0.w)
   const overlap = r - l
@@ -199,7 +193,6 @@ function drop() {
     dropDebris(pieces)
   }
   floor.value = f
-  if (slowFloors > 0) slowFloors -= 1
 
   const { host } = props
   if (perfect) {
@@ -258,8 +251,6 @@ function dropDebris(pieces: Debris[]) {
 function missed() {
   const { host } = props
   host.report({ type: 'miss' })
-  const saved = host.run.hasPerk('insurance') && host.run.consumePerk('insurance')
-  if (saved) float(t.games.stack.ui.saved, moving.x + moving.w / 2, floor.value + 1)
   const inner = moverInner.value
   falling.value = true
   // 暫停中掉落結束的話，等恢復時再補一塊
@@ -282,7 +273,7 @@ function missed() {
   } else {
     setTimeout(respawn, 300)
   }
-  if (!saved) host.report({ type: 'heart-lost', reason: 'miss' })
+  host.report({ type: 'heart-lost', reason: 'miss' })
 }
 
 function onKey(e: KeyboardEvent) {
@@ -309,9 +300,6 @@ defineExpose<GameHandle>({
     stage = n
     rng = host.stageRng()
     stageTarget.value = n * FLOORS_PER_STAGE
-    tolerance = 5 + 4 * host.run.perkStacks('precision')
-    if (host.run.hasPerk('widen') && host.run.consumePerk('widen')) pendingWide = true
-    if (host.run.hasPerk('slow') && host.run.consumePerk('slow')) slowFloors = 5
     ensureBase()
     running = true
     spawn()

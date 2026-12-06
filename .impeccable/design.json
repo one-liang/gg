@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T18:18:03.097Z",
+  "generatedAt": "2026-12-06T00:00:00.000Z",
   "title": "Design System: PKGG",
   "extensions": {
     "colorMeta": {
@@ -534,11 +534,11 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "對話層標題：暫停、選一張強化卡、過關文字。"
+        "purpose": "對話層標題：暫停、過關文字。"
       },
       "title": {
         "displayName": "Title",
-        "purpose": "遊戲卡名稱（≥720px 為 1.25rem）、強化卡名、區塊標題、遊戲頁頂列的遊戲名。"
+        "purpose": "遊戲卡名稱（≥720px 為 1.25rem）、區塊標題、遊戲頁頂列的遊戲名。"
       },
       "body": {
         "displayName": "Body",
@@ -569,7 +569,7 @@
       {
         "name": "hairline-inset",
         "value": "inset 0 0 0 1.5px var(--line)",
-        "purpose": "安靜的白色容器：玩法說明、強化卡池、最近玩過、火眼金睛盤面、一氣呵成托盤、神機妙算題目卡、翻牌配對計分膠囊。"
+        "purpose": "安靜的白色容器：玩法說明、最近玩過、火眼金睛盤面、一氣呵成托盤、神機妙算題目卡、翻牌配對計分膠囊。"
       },
       {
         "name": "hairline-strong",
@@ -587,19 +587,14 @@
         "purpose": "答對、答錯、超時、冰凍的題目卡與對錯鈕，以及翻錯的牌。"
       },
       {
-        "name": "select-ring",
-        "value": "0 0 0 3px var(--g)",
-        "purpose": "可以選的強化卡懸停時外圈加一道遊戲色。"
+        "name": "reveal-ring",
+        "value": "0 0 0 3px var(--surface), 0 0 0 6px var(--ink)",
+        "purpose": "火眼金睛揭曉答案時，那一格外面先一道白圈、再一道夜墨藍圈。"
       },
       {
         "name": "scrim",
         "value": "rgb(15 23 42 / 0.45)",
         "purpose": "暫停與結算的深色 scrim。"
-      },
-      {
-        "name": "scrim-draft",
-        "value": "rgb(15 23 42 / 0.7); backdrop-filter: blur(3px)",
-        "purpose": "選卡層的 scrim，讓白色強化卡最突出。"
       },
       {
         "name": "veil-light",
@@ -631,12 +626,12 @@
       {
         "name": "gsap-enter",
         "value": "expo.out, 0.35–0.6s",
-        "purpose": "大面積進場：遊戲卡依序淡入、篩選 Flip 重排、結算面板升起、發牌、倒數數字落定。"
+        "purpose": "大面積進場：遊戲卡依序淡入、篩選 Flip 重排、結算面板升起、倒數數字落定。"
       },
       {
         "name": "gsap-exit",
         "value": "power2.in, 0.2–0.35s",
-        "purpose": "退場：沒選的強化卡收走、篩選掉的卡縮小淡出、題目離場。"
+        "purpose": "退場：篩選掉的卡縮小淡出、題目離場。"
       },
       {
         "name": "gsap-spring",
@@ -649,19 +644,9 @@
         "purpose": "扣心或答錯時的左右震動。"
       },
       {
-        "name": "perk-deal",
-        "value": "y 260 → 0, rotation −16°/0°/16°, scale 0.6 → 1, 0.6s expo.out, stagger 0.08s",
-        "purpose": "強化卡從牌堆發出。"
-      },
-      {
-        "name": "perk-flip",
-        "value": "rotationY 180 → 0, 0.55s back.out(1.6), stagger 0.1s",
-        "purpose": "強化卡翻成正面，發牌結束前 0.3s 開始。"
-      },
-      {
         "name": "stage-clear-pause",
-        "value": "900ms",
-        "purpose": "過關後停頓顯示獎盃徽章，再打開選卡層。"
+        "value": "1200ms",
+        "purpose": "過關後停頓顯示獎盃徽章與「第 N 關過關／進第 N+1 關」，時間到自動進下一關。"
       }
     ],
     "breakpoints": [
@@ -708,7 +693,7 @@
       "name": "Game Tags",
       "kind": "chip",
       "refersTo": "game-tag",
-      "description": "遊戲色的小標籤：soft 底、strong 字。用在能力標籤、強化卡清單、這局拿到的強化卡、連擊數。",
+      "description": "遊戲色的小標籤：soft 底、strong 字。用在能力標籤、連擊數。",
       "html": "<div class=\"ds-game ds-tags\"><span class=\"ds-tag\">時機</span><span class=\"ds-tag\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 5 6v5.5c0 4.3 3 7.4 7 9 4-1.6 7-4.7 7-9V6z\"/></svg>保險</span><span class=\"ds-tag\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h18\"/><path d=\"m7 8-4 4 4 4\"/><path d=\"m17 8 4 4-4 4\"/></svg>加寬</span><span class=\"ds-tag ds-tag-sm\">10 連擊</span></div>",
       "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 999px; background: var(--g-soft); color: var(--g-strong); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 0.8125rem; font-weight: 700; line-height: 1.6; } .ds-tag-sm { padding: 2px 8px; font-size: 0.75rem; }"
     },
@@ -719,14 +704,6 @@
       "description": "遊戲牆上的一張卡：4:3 自繪封面滿版、名稱、能力名與最佳分數。用疊在封面上的墨色框線分邊，懸停上移、框線加深，封面在卡內放大。",
       "html": "<a href=\"#\" class=\"ds-game ds-card\" aria-label=\"疊高塔，時機，最佳 90\"><span class=\"ds-card-cover\"><svg viewBox=\"0 0 200 150\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><rect width=\"200\" height=\"150\" fill=\"var(--g-soft)\"/><rect x=\"62\" y=\"122\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"62\" y=\"108\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"66\" y=\"94\" width=\"70\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"66\" y=\"80\" width=\"64\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"70\" y=\"66\" width=\"60\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"72\" y=\"52\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"96\" y=\"26\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"#ffffff\" stroke=\"var(--g-strong)\" stroke-width=\"2.5\"/><path d=\"M156 32h18M160 26h10M160 38h10\" stroke=\"var(--g)\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\"0.6\"/><rect x=\"130\" y=\"60\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--g)\" transform=\"rotate(28 138 65)\" opacity=\"0.75\"/></svg></span><span class=\"ds-card-body\"><span class=\"ds-card-name\">疊高塔</span><span class=\"ds-card-meta\"><span class=\"ds-card-skill\">時機</span><span class=\"ds-card-best\"><span>最佳</span><span class=\"ds-num\">90</span></span></span></span></a>",
       "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-card { position: relative; display: flex; flex-direction: column; width: 200px; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-decoration: none; overflow: hidden; transition: transform var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.08); pointer-events: none; transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover { transform: translateY(-3px); } .ds-card:hover::after { box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.2); } .ds-card:active { transform: scale(0.98); } .ds-card:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-card-cover { display: block; aspect-ratio: 4 / 3; overflow: hidden; } .ds-card-cover svg { display: block; width: 100%; height: 100%; transition: transform var(--dur-3, 450ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover .ds-card-cover svg { transform: scale(1.05); } .ds-card-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 12px; } .ds-card-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.35; } .ds-card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8125rem; color: var(--ink-3, #475569); } .ds-card-skill { color: var(--g-strong); font-weight: 700; } .ds-card-best { display: inline-flex; align-items: baseline; gap: 4px; } .ds-card-best .ds-num { font-size: 0.9375rem; font-weight: 600; color: var(--ink, #0f172a); }"
-    },
-    {
-      "name": "Perk Card（正面與背面）",
-      "kind": "custom",
-      "refersTo": "perk-card",
-      "description": "招牌元件：強化卡正面上半是遊戲色斜紋圖框加白色圓徽章，下半是牌名與效果；背面是 strong 色斜紋加 Rubik「PK」。懸停時外圈加一道遊戲色。實際放在深色 scrim 上，所以這裡也墊一層同色的底；牌本身不加陰影。",
-      "html": "<div class=\"ds-game ds-perk-pair\"><button type=\"button\" class=\"ds-perk\" aria-label=\"保險：下一次完全沒疊到時不扣心，重放這一塊。\"><span class=\"ds-perk-front\"><span class=\"ds-perk-art\"><span class=\"ds-perk-badge\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 5 6v5.5c0 4.3 3 7.4 7 9 4-1.6 7-4.7 7-9V6z\"/></svg></span></span><span class=\"ds-perk-copy\"><span class=\"ds-perk-name\">保險</span><span class=\"ds-perk-desc\">下一次完全沒疊到時不扣心，重放這一塊。</span></span></span></button><span class=\"ds-perk-back\" aria-hidden=\"true\"><span>PK</span></span></div>",
-      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-perk-pair { display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: rgb(15 23 42 / 0.7); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-perk, .ds-perk-back { position: relative; width: 140px; aspect-ratio: 5 / 8; border-radius: 16px; } .ds-perk { padding: 0; border: 0; background: none; cursor: pointer; } .ds-perk:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-perk-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); text-align: center; transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-perk:hover .ds-perk-front { box-shadow: 0 0 0 3px var(--g); } .ds-perk-art { display: grid; place-items: center; width: 100%; padding: 12px 0; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 14px), var(--g); } .ds-perk-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface, #ffffff); color: var(--g-strong); } .ds-perk-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; } .ds-perk-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.3; } .ds-perk-desc { font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2, #334155); } .ds-perk-back { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 14px), var(--g-strong); } .ds-perk-back span { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.9); }"
     },
     {
       "name": "HUD（心與分數）",
@@ -755,7 +732,7 @@
   ],
   "narrative": {
     "northStar": "擦得發亮的遊戲牆",
-    "overview": "PKGG 照小遊戲網站的標準做法：打開就是遊戲牆，點封面就開局。不加主題包裝，也不玩刻意的怪招，而是把慣例做到精品水準：牆面、分類、點了馬上玩的流程對標 Poki；字體、留白、結算與分享的收尾對標 NYT Games。整個系統是一面微藍紙白的牆，上面掛著六張各自帶色的遊戲卡；平台本身退到後面，讓每款遊戲的顏色和畫面當主角。\n\n密度以「手機一屏看完」為準：390 寬的手機上兩欄六張封面全部進第一屏，桌機三欄、最寬 1080px。遊戲頁是一條最寬 560px 的直式欄位，桌機時整頁鋪上那款遊戲的淺色，欄位靠底色差從整片淺色裡跳出來。圓角大方（卡片 16px、大面板 24px、控制項一律膠囊形）；整個介面是平的，不用陰影，分層靠底色差與細框線。\n\n動畫是回饋，不是裝飾：大面積的進場用 expo.out 快速落定，退場用 power2.in 乾脆收走，帶過衝的 back.out 只留給點擊、翻牌、蓋章、分數跳動這種「有事發生」的小物件。招牌時刻是過關後的強化卡三選一：發牌、翻面、選一張、其餘兩張翻回背面收走。確定拒絕的視覺：大標語加一排功能介紹的行銷式首頁、以通用圖示或圖庫圖充當遊戲封面、台語風格之類的主題包裝。",
+    "overview": "PKGG 照小遊戲網站的標準做法：打開就是遊戲牆，點封面就開局。不加主題包裝，也不玩刻意的怪招，而是把慣例做到精品水準：牆面、分類、點了馬上玩的流程對標 Poki；字體、留白、結算與分享的收尾對標 NYT Games。整個系統是一面微藍紙白的牆，上面掛著六張各自帶色的遊戲卡；平台本身退到後面，讓每款遊戲的顏色和畫面當主角。\n\n密度以「手機一屏看完」為準：390 寬的手機上兩欄六張封面全部進第一屏，桌機三欄、最寬 1080px。遊戲頁是一條最寬 560px 的直式欄位，桌機時整頁鋪上那款遊戲的淺色，欄位靠底色差從整片淺色裡跳出來。圓角大方（卡片 16px、大面板 24px、控制項一律膠囊形）；整個介面是平的，不用陰影，分層靠底色差與細框線。\n\n動畫是回饋，不是裝飾：大面積的進場用 expo.out 快速落定，退場用 power2.in 乾脆收走，帶過衝的 back.out 只留給點擊、翻牌、蓋章、分數跳動這種「有事發生」的小物件。招牌時刻是一局結束的結算：分數從 0 數上去，破紀錄時「新紀錄」章斜斜蓋下來。確定拒絕的視覺：大標語加一排功能介紹的行銷式首頁、以通用圖示或圖庫圖充當遊戲封面、台語風格之類的主題包裝。",
     "keyCharacteristics": [
       "微藍紙白底上的白色卡片；一款遊戲一組顏色（base／strong／soft），平台紫只管平台層。",
       "自繪 SVG 封面，畫的是那款遊戲裡真的會出現的東西。",
@@ -831,7 +808,7 @@
       "Don't 在遊戲頁用平台紫當按鈕、徽章或標籤的顏色；遊戲裡的紫色只剩焦點環。",
       "Don't 用通用圖示、圖庫圖或 emoji 當遊戲封面或介面圖示；介面圖示一律來自 Icon.vue 的 24×24、2px 線條自繪 SVG。",
       "Don't 新增會過衝的 CSS cubic-bezier；彈性只交給 GSAP 的 back.out，而且只用在小物件的回饋。",
-      "Don't 更動強化卡「發牌 → 翻面 → 收牌」的時序與緩動，那是平台的招牌時刻。",
+      "Don't 在過關和結算之間塞額外的選擇或彈窗；過關停一下就直接進下一關，一局的節奏不被打斷。",
       "Don't 加任何投影：不用帶模糊或位移的 `box-shadow`、不用 `drop-shadow` 濾鏡，也不在按鈕下墊光暈；scrim 與框線用夜墨藍調透明度，不用純黑。",
       "Don't 加主題包裝或刻意的怪招（例如台語風格的主題）；照慣例做到精品水準就是這個系統的方向。"
     ]

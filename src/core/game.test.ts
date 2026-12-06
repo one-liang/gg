@@ -4,7 +4,7 @@ import { Run } from './run'
 import { createSound } from './sound'
 
 const setup = () => {
-  const run = new Run<'a' | 'b' | 'c'>({ seed: 'HOST', perks: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] })
+  const run = new Run({ seed: 'HOST' })
   const host = createGameHost({ gameId: 'stack', run, sound: createSound({ AudioContext: null }) })
   return { run, host }
 }

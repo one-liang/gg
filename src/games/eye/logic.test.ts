@@ -8,10 +8,8 @@ import {
   DELTA_FLOOR,
   DELTA_START,
   deltaFor,
-  EXTRA_TIME_MS,
   generateStage,
   gridSizeFor,
-  halveTargets,
   hexToOklch,
   inSrgbGamut,
   makeQuestion,
@@ -118,7 +116,7 @@ describe('計分', () => {
     expect(speedBonus(7000, 7000)).toBe(0)
   })
 
-  it('超過基本秒數（多想一下）不倒扣，也不會變負', () => {
+  it('超過作答秒數不倒扣，也不會變負', () => {
     expect(speedBonus(9000, 7000)).toBe(0)
     expect(speedBonus(-50, 7000)).toBe(10)
     expect(speedBonus(100, 0)).toBe(0)
@@ -129,10 +127,6 @@ describe('計分', () => {
     expect(pointsFor({ elapsedMs: 7000, limitMs: 7000, combo: 0 })).toBe(10)
     expect(pointsFor({ elapsedMs: 0, limitMs: 7000, combo: 99 })).toBe(10 + 10 + COMBO_POINTS * COMBO_CAP)
     expect(pointsFor({ elapsedMs: 1400, limitMs: 7000, combo: 3 })).toBe(10 + 8 + 6)
-  })
-
-  it('加時常數是 2 秒', () => {
-    expect(EXTRA_TIME_MS).toBe(2000)
   })
 })
 
@@ -239,16 +233,6 @@ describe('題目', () => {
     const a = makeQuestion(createRng('m'), 3, 2, 40)
     const b = makeQuestion(createRng('m'), 3, 2, 40)
     expect(a).toEqual(b)
-  })
-
-  it('刪去一半：拿掉一半錯誤格子，不含答案', () => {
-    const q = makeQuestion(createRng('h'), 1, 0, null) // 2×2：3 個錯誤格刪 1 個
-    expect(halveTargets(q)).toHaveLength(1)
-    const big = makeQuestion(createRng('h'), 8, 0, null) // 7×7：48 個錯誤格刪 24 個
-    const targets = halveTargets(big)
-    expect(targets).toHaveLength(24)
-    expect(targets).not.toContain(big.answer)
-    expect(halveTargets({ decoys: [] })).toEqual([])
   })
 })
 

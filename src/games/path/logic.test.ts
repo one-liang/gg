@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/rng'
 import {
   classifyMove,
-  findHint,
   generateFromSpec,
   generatePuzzle,
   isAdjacent,
@@ -202,64 +201,6 @@ describe('isSolved', () => {
   })
 })
 
-describe('findHint', () => {
-  it('剛開始時給出內建解答的前 3 步', () => {
-    const p = openBoard()
-    expect(findHint(p, [0])).toEqual({ keep: 1, steps: [1, 2, 3] })
-  })
-
-  it('線還解得開時不退回，從線尾接下去', () => {
-    const p = openBoard()
-    // 和內建解答不同，但還走得完
-    const path = [0, 4, 8, 12]
-    const hint = findHint(p, path)
-    expect(hint.keep).toBe(4)
-    expect(hint.steps).toHaveLength(3)
-    expect(isValidPath(p, [...path, ...hint.steps])).toBe(true)
-  })
-
-  it('走進死路時退回到最長還解得開的位置', () => {
-    const p = openBoard()
-    //  0  1  2  3
-    //  4  5  6  7
-    //  8  9 10 11
-    // 12 13 14 15
-    // 走到 8 時卡住，11、14、15 沒走到。退回到 9（前 10 格）還能接 8→12→13→14→15→11；
-    // 再多保留 13 就不行了，所以最長能保留 10 格。
-    const path = [0, 4, 5, 1, 2, 3, 7, 6, 10, 9, 13, 12, 8]
-    const hint = findHint(p, path)
-    expect(hint.keep).toBe(10)
-    expect(hint.steps).toHaveLength(3)
-    expect(isValidPath(p, [...path.slice(0, hint.keep), ...hint.steps])).toBe(true)
-  })
-
-  it('生成的題目隨便亂走後，提示一定接得上', () => {
-    for (let s = 0; s < 30; s++) {
-      const p = generatePuzzle(5, createRng(`hint-${s}`))
-      const rng = createRng(`walk-${s}`)
-      const path = [p.start]
-      for (;;) {
-        const options = neighborsOf(p.cols, p.rows, path[path.length - 1]!).filter(
-          (x) => classifyMove(p, path, x) === 'extend',
-        )
-        if (!options.length) break
-        path.push(rng.pick(options))
-      }
-      const hint = findHint(p, path)
-      expect(hint.keep).toBeGreaterThanOrEqual(1)
-      expect(hint.keep).toBeLessThanOrEqual(path.length)
-      const next = [...path.slice(0, hint.keep), ...hint.steps]
-      expect(isValidPath(p, next)).toBe(true)
-      if (hint.keep < p.open) expect(hint.steps.length).toBeGreaterThan(0)
-    }
-  })
-
-  it('已經解開時沒有下一步', () => {
-    const p = openBoard()
-    expect(findHint(p, p.solution).steps).toEqual([])
-  })
-})
-
 describe('計時與計分', () => {
   it('4×4 一題 30 秒，格子越多時間越多', () => {
     expect(timeLimitMs(1, 16)).toBe(30_000)
@@ -272,11 +213,6 @@ describe('計時與計分', () => {
     expect(timeLimitMs(7, 38)).toBeLessThan(timeLimitMs(6, 38))
     expect(timeLimitMs(40, 38)).toBe(timeLimitMs(11, 38))
     expect(timeLimitMs(40, 38)).toBeGreaterThanOrEqual(0.75 * timeLimitMs(5, 38) - 1000)
-  })
-
-  it('「多一點時間」每層加 10 秒', () => {
-    expect(timeLimitMs(1, 16, 1)).toBe(40_000)
-    expect(timeLimitMs(3, 28, 3) - timeLimitMs(3, 28)).toBe(30_000)
   })
 
   it('分數 = 50 + 每格 5 分 + 每剩 1 秒 3 分', () => {
