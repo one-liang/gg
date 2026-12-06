@@ -11,7 +11,7 @@ import { stack } from './games/stack'
 import { tap } from './games/tap'
 import type { GameCopy } from './types'
 
-export type { GameCopy, GameUiCopy, PerkCopy } from './types'
+export type { GameCopy, GameUiCopy } from './types'
 
 export const zhHant = {
   app: {
@@ -35,7 +35,7 @@ export const zhHant = {
     plays: (n: number) => `玩過 ${n} 次`,
     recentlyPlayed: '最近玩過',
     howToTitle: '怎麼玩',
-    howTo: '每款遊戲一局一到三分鐘。三顆心用完就結束；每過一關，從三張強化卡挑一張。同一個本局編號，大家遇到的關卡和卡片都一樣。',
+    howTo: '每款遊戲一局一到三分鐘。三顆心用完就結束，關卡一關比一關難，看你能撐到第幾關。同一個本局編號，大家遇到的關卡都一樣。',
   },
   play: {
     notFound: '找不到這款遊戲',
@@ -52,9 +52,6 @@ export const zhHant = {
     score: '分數',
     combo: (n: number) => `${n} 連擊`,
     stageClear: '過關',
-    draftTitle: '選一張強化卡',
-    draftHint: '三選一，選了就不能換',
-    noOffers: '這次沒有可選的強化卡',
     nextStage: (n: number) => `進第 ${n} 關`,
     over: '這局結束',
     newBest: '新紀錄',
@@ -64,16 +61,11 @@ export const zhHant = {
     share: '分享成績',
     copied: '已複製成績',
     stageCleared: (n: number) => `第 ${n} 關過關`,
-    draftStatus: (n: number) => `第 ${n} 關過關・三選一，選了就不能換`,
-    perkStacks: (n: number) => `第 ${n} 層`,
-    perkPool: '可能抽到的強化卡',
     yourBest: '你的最佳',
     notPlayed: '還沒玩過',
-    seedHint: '同一個本局編號，大家遇到的關卡和卡片都一樣。',
+    seedHint: '同一個本局編號，大家遇到的關卡都一樣。',
     reached: '到達',
     duration: '用時',
-    picksTitle: '這局拿到的強化卡',
-    noPicks: '這局沒有拿到強化卡',
     otherGame: '換一款',
     heartsLabel: (n: number) => `剩下 ${n} 顆心`,
     pauseLabel: '暫停這一局',

@@ -1,17 +1,15 @@
 <script setup lang="ts">
 // 翻牌配對：一盤一關。翻開兩張一樣的就配對成功；翻錯超過上限扣一顆心，次數歸零、這一盤繼續。
-// 所有「等一下再做」的事（翻錯蓋回、偷看、發牌時鎖住輸入）都用 gsap.ticker 的 delta 計時，
+// 所有「等一下再做」的事（翻錯蓋回、發牌時鎖住輸入）都用 gsap.ticker 的 delta 計時，
 // 暫停時計時器和動畫一起停住；暫停時牌面也會糊掉，不能趁暫停偷記牌。
 import { useResizeObserver } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
-import Icon from '../../components/Icon.vue'
 import { useGsap } from '../../composables/useGsap'
 import type { GameHandle, GameHost } from '../../core/game'
 import { t } from '../../i18n/zh-Hant'
 import CardSymbol from './CardSymbol.vue'
 import {
-  autoMatch,
   coverOpen,
   createBoard,
   dealBoard,
@@ -21,14 +19,12 @@ import {
   mistakeLimit,
   mistakesLeft,
   moveFocus,
-  peekSeconds,
   type Board,
   type CardState,
   type Face,
 } from './logic'
-import type { CardsPerk } from './meta'
 
-const props = defineProps<{ host: GameHost<CardsPerk> }>()
+const props = defineProps<{ host: GameHost }>()
 const ui = t.games.cards.ui
 
 /** 翻一次牌的秒數。 */
@@ -67,7 +63,6 @@ const board = ref<Board | null>(null)
 const serial = ref(0)
 const focusIndex = ref(0)
 const wrong = ref<number[]>([])
-const peeking = ref(false)
 const paused = ref(false)
 const message = ref('')
 const floaters = ref<Floater[]>([])
@@ -117,7 +112,7 @@ const cards = computed(() => {
 function labelOf(index: number, cols: number, state: CardState, face: Face): string {
   const row = Math.floor(index / cols) + 1
   const col = (index % cols) + 1
-  if (state === 'hidden' && !peeking.value) return ui.cardHidden(row, col)
+  if (state === 'hidden') return ui.cardHidden(row, col)
   const name = ui.face(face)
   return state === 'matched' ? ui.cardMatched(row, col, name) : ui.cardOpen(row, col, name)
 }
@@ -373,7 +368,7 @@ function onMatch(pair: [number, number], cleared: boolean) {
   const b = board.value!
   turn([pair[1]], true)
   host.report({ type: 'hit' })
-  const points = matchPoints(host.run.snapshot.combo, host.run.perkStacks('streak'))
+  const points = matchPoints(host.run.snapshot.combo)
   host.report({ type: 'score', points })
   host.sound.play('success')
   pop(pair, FLIP_S)
@@ -443,42 +438,15 @@ function unlock() {
   locked = false
 }
 
-function setupBoard(auto: [number, number] | null, peek: number, hadFocus: boolean) {
+function setupBoard(hadFocus: boolean) {
   const b = board.value
   if (!b) return
   const els = cardEls()
   const all = b.faces.map((_f, i) => i)
-  // 一開始全部蓋著（自動配好的那組也先蓋著，發完牌再翻開）
+  // 一開始全部蓋著，發完牌才能翻
   animate(() => gsap.set(innerEls(all), { rotationY: 180 }))
   if (hadFocus) els[focusIndex.value]?.focus({ preventScroll: true })
-  const dealt = dealIn(els)
-  after(dealt, () => {
-    // 報讀器一次只念最後一句，兩個強化卡同時生效時合成一句
-    const notes: string[] = []
-    if (auto) {
-      turn(auto, true)
-      pop(auto, FLIP_S)
-      settle(auto, FLIP_S + 0.12)
-      notes.push(ui.autoPaired(ui.face(b.faces[auto[0]]!)))
-    }
-    if (peek > 0) notes.push(ui.peek(peek))
-    if (notes.length) say(notes.join('。'))
-    if (peek <= 0) {
-      unlock()
-      return
-    }
-    const hidden = all.filter((i) => b.states[i] === 'hidden')
-    peeking.value = true
-    turn(hidden, true)
-    after(FLIP_S + peek, () => {
-      peeking.value = false
-      turn(
-        hidden.filter((i) => b.states[i] === 'hidden'),
-        false,
-      )
-      after(reducedMotion ? 0 : FLIP_S, unlock)
-    })
-  })
+  after(dealIn(els), unlock)
 }
 
 // ── 輸入 ─────────────────────────────────────────────
@@ -541,16 +509,13 @@ defineExpose<GameHandle>({
     reducedMotion = host.reducedMotion
     const rng = host.stageRng()
     const deal = dealBoard(rng, n)
-    const next = createBoard(deal, mistakeLimit(deal.pairs, n, host.run.perkStacks('allowance')))
-    const auto = host.run.hasPerk('autoPair') && host.run.consumePerk('autoPair') ? autoMatch(next, rng.fork('auto')) : null
-    const peek = peekSeconds(host.run.perkStacks('peek'))
+    const next = createBoard(deal, mistakeLimit(deal.pairs, n))
     const hadFocus = !!root.value && root.value.contains(document.activeElement)
 
     killAll()
     timers = []
     wrong.value = []
     floaters.value = []
-    peeking.value = false
     paused.value = false
     // 先量好牌桌大小，第一次畫出來的牌就是正確尺寸，發牌的起點才算得準
     measure()
@@ -560,7 +525,7 @@ defineExpose<GameHandle>({
     running = true
     locked = true
     say(ui.boardStart(next.pairs, next.limit))
-    void nextTick(() => setupBoard(auto, peek, hadFocus))
+    void nextTick(() => setupBoard(hadFocus))
   },
   pause() {
     running = false
@@ -584,14 +549,8 @@ defineExpose<GameHandle>({
   <div ref="root" class="board" :class="{ paused }" role="application" :aria-label="ui.aria">
     <div class="strip">
       <p class="pill pairs">
-        <template v-if="peeking">
-          <Icon name="eye" :size="16" />
-          <span>{{ ui.peeking }}</span>
-        </template>
-        <template v-else>
-          <span>{{ ui.pairs }}</span>
-          <span class="num count">{{ board?.matched ?? 0 }}/{{ board?.pairs ?? 0 }}</span>
-        </template>
+        <span>{{ ui.pairs }}</span>
+        <span class="num count">{{ board?.matched ?? 0 }}/{{ board?.pairs ?? 0 }}</span>
       </p>
       <p ref="mistakesPill" class="pill mistakes" :class="{ last: board && left === 0, dense: limit > 10 }">
         <span aria-hidden="true">{{ board && left === 0 ? ui.lastChance : ui.mistakes }}</span>
@@ -857,7 +816,7 @@ defineExpose<GameHandle>({
   transform: scale(1);
 }
 
-/* 背面：和強化卡同一款斜紋，加一圈細框 */
+/* 背面：45° 白色細斜紋，加一圈細框 */
 .back {
   transform: rotateY(180deg);
   background:

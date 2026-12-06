@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 一氣呵成：從起點一筆畫過每一格，不能重複。每題一關；超時扣一顆心，換同一關的另一題。
-// 題目生成、走法判定與提示都在 logic.ts；這裡只管畫面、輸入、計時與動畫。
+// 題目生成與走法判定都在 logic.ts；這裡只管畫面、輸入、計時與動畫。
 import { useElementSize } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
@@ -11,7 +11,6 @@ import type { Rng } from '../../core/rng'
 import { t } from '../../i18n/zh-Hant'
 import {
   classifyMove,
-  findHint,
   generatePuzzle,
   solveScore,
   stepFrom,
@@ -20,9 +19,8 @@ import {
   type Direction,
   type Puzzle,
 } from './logic'
-import type { PathPerk } from './meta'
 
-const props = defineProps<{ host: GameHost<PathPerk> }>()
+const props = defineProps<{ host: GameHost }>()
 const copy = t.games.path.ui
 
 /** SVG 座標裡一格（含間隙）的邊長。 */
@@ -35,8 +33,6 @@ const MAX_PITCH = 72
 const TRAY_PAD = 8
 /** 拖曳時要進到格子內這個比例才算數，避免在格線上來回抖動。 */
 const DRAG_MARGIN = 0.14
-/** 「跳過一題」自動走一步的間隔。 */
-const AUTO_STEP_MS = 55
 /** 解開後停多久才回報過關，讓掃光動畫看得到。 */
 const SOLVED_HOLD_MS = 750
 const NOTICE_MS = 1800
@@ -47,8 +43,8 @@ const LOW_SECONDS = 5
  */
 const ORIGIN = '50% 50%'
 
-/** play：可以畫；auto：跳過一題自動畫；solved：解開後的停頓；swap：超時換題中；done：等平台叫下一關。 */
-type Mode = 'idle' | 'play' | 'auto' | 'solved' | 'swap' | 'done'
+/** play：可以畫；solved：解開後的停頓；swap：超時換題中；done：等平台叫下一關。 */
+type Mode = 'idle' | 'play' | 'solved' | 'swap' | 'done'
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -71,11 +67,6 @@ const { run: animate } = useGsap(root)
 const puzzle = shallowRef<Puzzle | null>(null)
 const puzzleId = ref(0)
 const path = ref<number[]>([])
-const hint = ref<{ prefix: number[]; cells: number[] } | null>(null)
-const hintId = ref(0)
-const hintsLeft = ref(0)
-const hasHint = ref(false)
-const hasUndo = ref(false)
 const secondsLeft = ref(0)
 const mode = ref<Mode>('idle')
 const notice = ref('')
@@ -87,13 +78,10 @@ let destroyed = false
 let stage = 1
 let rng: Rng | null = null
 let puzzleNo = 0
-let moreTime = 0
-let hintStacks = 0
 let timeLeft = 0
 let timeTotal = 0
-/** 連續退了幾步；沒有「悔一步」時只能退一步，要先往前走才能再退。 */
+/** 連續退了幾步；只能退一步，要先往前走才能再退。 */
 let retractStreak = 0
-let autoAcc = 0
 let holdMs = 0
 let dragging = false
 let dragPointer = -1
@@ -135,18 +123,6 @@ const sweepDash = computed(() => `${U * 1.6} ${Math.max(0, path.value.length - 1
 const low = computed(() => mode.value === 'play' && secondsLeft.value <= LOW_SECONDS)
 const canAct = computed(() => mode.value === 'play')
 const noticeText = computed(() => notice.value || (showIntro.value ? copy.start : ''))
-/** 還沒走到的提示格；線的前段和給提示時不同、或沒照提示走，就不再顯示。 */
-const marks = computed(() => {
-  const h = hint.value
-  if (!h) return []
-  const p = path.value
-  const base = h.prefix.length
-  for (let i = 0; i < Math.min(p.length, base); i++) if (p[i] !== h.prefix[i]) return []
-  const walked = Math.max(0, p.length - base)
-  for (let j = 0; j < Math.min(walked, h.cells.length); j++) if (p[base + j] !== h.cells[j]) return []
-  return h.cells.map((cell, j) => ({ cell, n: j + 1, ...centerOf(cell) })).slice(walked)
-})
-
 function centerOf(cell: number) {
   return { x: (cell % cols.value) * U + U / 2, y: Math.floor(cell / cols.value) * U + U / 2 }
 }
@@ -164,12 +140,6 @@ function tick(_time: number, deltaMs: number) {
     timeLeft = Math.max(0, timeLeft - dt)
     paintTimer()
     if (timeLeft <= 0) timeout()
-  } else if (mode.value === 'auto') {
-    autoAcc += dt
-    while (autoAcc >= AUTO_STEP_MS && mode.value === 'auto') {
-      autoAcc -= AUTO_STEP_MS
-      autoStep()
-    }
   } else if (mode.value === 'solved') {
     holdMs -= dt
     if (holdMs <= 0) {
@@ -195,11 +165,9 @@ function loadPuzzle() {
   puzzle.value = p
   puzzleId.value++
   path.value = [p.start]
-  hint.value = null
-  hintsLeft.value = hintStacks
   retractStreak = 0
   solvedFx.value = false
-  timeTotal = timeLimitMs(stage, p.open, moreTime)
+  timeTotal = timeLimitMs(stage, p.open)
   timeLeft = timeTotal
   paintTimer()
   if (sweep.value) gsap.set(sweep.value, { opacity: 0 })
@@ -314,7 +282,7 @@ function extend(cell: number) {
   retractStreak = 0
   showIntro.value = false
   if (path.value.length >= p.open) {
-    solve(false)
+    solve()
     return
   }
   tapSound()
@@ -323,24 +291,13 @@ function extend(cell: number) {
 
 function retract(): boolean {
   if (path.value.length <= 1) return false
-  if (!hasUndo.value && retractStreak >= 1) {
+  if (retractStreak >= 1) {
     say(copy.oneStepOnly)
     nudge()
     return false
   }
   path.value.pop()
   retractStreak++
-  tapSound()
-  popHead()
-  return true
-}
-
-/** 有「悔一步」時，點線上的任一格直接退回那裡。 */
-function cutTo(cell: number): boolean {
-  const at = path.value.indexOf(cell)
-  if (at < 0 || at === path.value.length - 1) return false
-  retractStreak += path.value.length - 1 - at
-  path.value.splice(at + 1)
   tapSound()
   popHead()
   return true
@@ -355,40 +312,7 @@ function resetPath() {
   popHead()
 }
 
-function undoStep() {
-  if (canPlay()) retract()
-}
-
-function useHint() {
-  const p = puzzle.value
-  if (!p || !canPlay() || hintsLeft.value <= 0) return
-  const before = path.value.length
-  const { keep, steps } = findHint(p, path.value)
-  if (!steps.length) return
-  // 線已經走不通：先退回最長還解得開的位置
-  if (keep < before) path.value.splice(keep)
-  retractStreak = 0
-  hint.value = { prefix: path.value.slice(), cells: steps }
-  hintId.value++
-  hintsLeft.value -= 1
-  props.host.sound.play('tap')
-  say(keep < before ? copy.hintRewound : copy.hintShown)
-  if (keep < before) popHead()
-  void nextTick(() => {
-    const svg = gridEl.value
-    if (!svg || props.host.reducedMotion) return
-    const els = svg.querySelectorAll('.mark')
-    animate(() =>
-      gsap.fromTo(
-        els,
-        { scale: 0.3, opacity: 0, transformOrigin: ORIGIN },
-        { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.5)', transformOrigin: ORIGIN, stagger: 0.08 },
-      ),
-    )
-  })
-}
-
-function solve(auto: boolean) {
+function solve() {
   const p = puzzle.value
   if (!p) return
   const { host } = props
@@ -396,9 +320,9 @@ function solve(auto: boolean) {
   endDrag()
   showIntro.value = false
   host.report({ type: 'hit' })
-  host.report({ type: 'score', points: solveScore(p.open, auto ? 0 : timeLeft / 1000) })
+  host.report({ type: 'score', points: solveScore(p.open, timeLeft / 1000) })
   host.sound.play('success')
-  say(auto ? copy.skipped : copy.solved)
+  say(copy.solved)
   holdMs = host.reducedMotion ? 350 : SOLVED_HOLD_MS
   celebrate()
 }
@@ -441,20 +365,6 @@ function celebrate() {
       )
     })
   })
-}
-
-function autoStep() {
-  const p = puzzle.value
-  if (!p) return
-  const next = p.solution[path.value.length]
-  if (next === undefined) return
-  path.value.push(next)
-  if (path.value.length >= p.open) {
-    solve(true)
-    return
-  }
-  tapSound()
-  popHead()
 }
 
 /** 超時：扣一顆心；還活著的話，盤面晃一下淡出，換同一關的下一題。 */
@@ -520,7 +430,6 @@ function pressCell(cell: number): boolean {
     return canPlay()
   }
   if (kind === 'retract') return retract()
-  if (hasUndo.value && visited.value.has(cell)) return cutTo(cell)
   nudge()
   return false
 }
@@ -649,24 +558,12 @@ defineExpose<GameHandle>({
     stage = n
     rng = host.stageRng()
     puzzleNo = 0
-    moreTime = host.run.perkStacks('moreTime')
-    hintStacks = host.run.perkStacks('hint')
-    hasHint.value = hintStacks > 0
-    hasUndo.value = host.run.hasPerk('undo')
-    const skip = host.run.hasPerk('skip') && host.run.consumePerk('skip')
     endDrag()
     say('')
     loadPuzzle()
-    autoAcc = 0
     running = true
-    if (skip) {
-      mode.value = 'auto'
-      showIntro.value = false
-      say(copy.skipped, 0)
-    } else {
-      mode.value = 'play'
-      showIntro.value = n === 1
-    }
+    mode.value = 'play'
+    showIntro.value = n === 1
   },
   pause() {
     running = false
@@ -747,11 +644,6 @@ defineExpose<GameHandle>({
             </g>
           </g>
 
-          <g v-for="m in marks" :key="`${hintId}-${m.cell}`" class="mark">
-            <rect class="mark-box" :x="m.x - 34" :y="m.y - 34" width="68" height="68" rx="14" />
-            <text class="mark-n num" :x="m.x" :y="m.y">{{ m.n }}</text>
-          </g>
-
           <polyline class="line" :class="{ done: solvedFx }" :points="points" />
           <polyline ref="sweep" class="sweep" :points="points" :stroke-dasharray="sweepDash" />
 
@@ -778,22 +670,6 @@ defineExpose<GameHandle>({
       <button type="button" class="tool" :disabled="!canAct || path.length <= 1" @click="resetPath">
         <Icon name="retry" :size="18" />
         {{ copy.reset }}
-      </button>
-      <button v-if="hasUndo" type="button" class="tool" :disabled="!canAct || path.length <= 1" @click="undoStep">
-        <Icon name="undo" :size="18" />
-        {{ copy.undo }}
-      </button>
-      <button
-        v-if="hasHint"
-        type="button"
-        class="tool"
-        :disabled="!canAct || hintsLeft <= 0"
-        :aria-label="copy.hintLabel(hintsLeft)"
-        @click="useHint"
-      >
-        <Icon name="eye" :size="18" />
-        {{ copy.hint }}
-        <span class="count num" aria-hidden="true">{{ hintsLeft }}</span>
       </button>
     </div>
 
@@ -954,21 +830,6 @@ defineExpose<GameHandle>({
   stroke-width: 9;
 }
 
-.mark-box {
-  fill: rgb(255 255 255 / 0.75);
-  stroke: var(--g-strong);
-  stroke-width: 4;
-  stroke-dasharray: 11 8;
-}
-
-.mark-n {
-  fill: var(--g-strong);
-  font-size: 38px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
 /* 短暫的提示訊息：深色膠囊，浮在盤面下緣 */
 .notice {
   position: absolute;
@@ -1040,17 +901,5 @@ defineExpose<GameHandle>({
 .tool:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.6em;
-  height: 1.6em;
-  padding: 0 4px;
-  border-radius: var(--r-pill);
-  background: var(--g-soft);
-  color: var(--g-strong);
-  font-size: var(--fs-13);
 }
 </style>

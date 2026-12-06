@@ -1,16 +1,8 @@
 import type { GameMeta } from '../../core/game'
 
-export type PathPerk = 'hint' | 'moreTime' | 'skip' | 'undo' | 'heal'
-
-export const pathMeta: GameMeta<PathPerk> = {
+export const pathMeta: GameMeta = {
   id: 'path',
   skill: 'puzzle',
-  rulesVersion: 1,
-  perks: [
-    { id: 'hint', maxStacks: 2 },
-    { id: 'moreTime', maxStacks: 3 },
-    { id: 'skip' },
-    { id: 'undo' },
-    { id: 'heal', instant: true, heal: 1 },
-  ],
+  // 2：拿掉強化卡，分數不跟有強化卡時的紀錄混在一起比
+  rulesVersion: 2,
 }

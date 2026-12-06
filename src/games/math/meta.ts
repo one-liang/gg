@@ -1,16 +1,8 @@
 import type { GameMeta } from '../../core/game'
 
-export type MathPerk = 'skip' | 'freeze' | 'double' | 'moreTime' | 'heal'
-
-export const mathMeta: GameMeta<MathPerk> = {
+export const mathMeta: GameMeta = {
   id: 'math',
   skill: 'math',
-  rulesVersion: 1,
-  perks: [
-    { id: 'skip', maxStacks: 2 },
-    { id: 'freeze', maxStacks: 2 },
-    { id: 'double' },
-    { id: 'moreTime', maxStacks: 3 },
-    { id: 'heal', instant: true, heal: 1 },
-  ],
+  // 2：拿掉強化卡，分數不跟有強化卡時的紀錄混在一起比
+  rulesVersion: 2,
 }

@@ -39,14 +39,12 @@ export const BOARD_SIZES: readonly BoardSize[] = [
   { cols: 5, rows: 6 }, // 15 組
 ]
 
-/** 「多一次機會」每層增加的翻錯次數。 */
-export const ALLOWANCE_PER_STACK = 2
-/** 盤面封頂之後，每多一關翻錯上限少 1，最低到這個數字（不含強化卡）。 */
+/** 盤面封頂之後，每多一關翻錯上限少 1，最低到這個數字。 */
 export const MIN_BASE_LIMIT = 4
-/** 「偷看」每層亮牌幾秒。 */
-export const PEEK_SECONDS_PER_STACK = 1
 /** 配對成功的基本分。 */
 export const BASE_POINTS = 10
+/** 每一級連擊多給的分數。 */
+export const COMBO_STEP = 5
 /** 連擊加成最多算到第幾次連擊之後（連擊 1 沒有加成，所以最多加 6 級）。 */
 export const COMBO_CAP = 6
 
@@ -61,28 +59,18 @@ export function pairsOf(size: BoardSize): number {
 
 /**
  * 一盤最多可以翻錯幾次（超過才扣心）。
- * 基本值是「組數 / 2（無條件進位）+ 2」；盤面封頂後每關少 1，最低 MIN_BASE_LIMIT；
- * 再加上「多一次機會」每層 +2。
+ * 基本值是「組數 / 2（無條件進位）+ 2」；盤面封頂後每關少 1，最低 MIN_BASE_LIMIT。
  */
-export function mistakeLimit(pairs: number, stage: number, allowanceStacks = 0): number {
+export function mistakeLimit(pairs: number, stage: number): number {
   const base = Math.ceil(pairs / 2) + 2
   const tighten = Math.max(0, Math.floor(stage) - BOARD_SIZES.length)
-  return Math.max(MIN_BASE_LIMIT, base - tighten) + ALLOWANCE_PER_STACK * Math.max(0, allowanceStacks)
-}
-
-/** 每一級連擊加多少分：沒有「連擊加成」是 5，每層 +3。 */
-export function comboStep(streakStacks = 0): number {
-  return 5 + 3 * Math.max(0, streakStacks)
+  return Math.max(MIN_BASE_LIMIT, base - tighten)
 }
 
 /** 配對成功的分數；combo 是回報 hit 之後的連擊數（第一次配對是 1）。 */
-export function matchPoints(combo: number, streakStacks = 0): number {
+export function matchPoints(combo: number): number {
   const level = Math.min(Math.max(0, Math.floor(combo) - 1), COMBO_CAP)
-  return BASE_POINTS + comboStep(streakStacks) * level
-}
-
-export function peekSeconds(peekStacks: number): number {
-  return PEEK_SECONDS_PER_STACK * Math.max(0, peekStacks)
+  return BASE_POINTS + COMBO_STEP * level
 }
 
 export interface Deal extends BoardSize {
@@ -131,19 +119,6 @@ export function mistakesLeft(board: Board): number {
 
 export function isCleared(board: Board): boolean {
   return board.matched >= board.pairs
-}
-
-/** 「自動配對」：隨機挑一組還沒配的牌直接配好，回傳兩張牌的位置。 */
-export function autoMatch(board: Board, rng: Rng): [number, number] | null {
-  const remaining = FACES.filter((face) =>
-    board.faces.some((f, i) => f === face && board.states[i] === 'hidden'),
-  )
-  if (remaining.length === 0 || board.matched >= board.pairs - 1) return null
-  const face = rng.pick(remaining)
-  const pair = board.faces.flatMap((f, i) => (f === face ? [i] : [])) as [number, number]
-  for (const i of pair) board.states[i] = 'matched'
-  board.matched += 1
-  return pair
 }
 
 export type FlipResult =

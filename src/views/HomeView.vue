@@ -33,9 +33,11 @@ function bestOf(id: string) {
   return scores.best(id)?.score
 }
 
+// GSAP 只動外層的 .slot，CSS 的懸停、按下效果只動裡面的 .card：
+// 兩邊同時改同一個 transform，動畫結束時卡片會先彈開再滑回來。
 const { run } = useGsap(root, () => {
   if (settings.reducedMotion) return
-  gsap.from('.card', {
+  gsap.from('.slot', {
     y: 18,
     opacity: 0,
     duration: 0.5,
@@ -47,20 +49,22 @@ const { run } = useGsap(root, () => {
 
 async function choose(id: SkillId | 'all') {
   if (id === filter.value) return
-  const cards = root.value?.querySelectorAll('.card')
-  if (!cards || settings.reducedMotion) {
+  // 下面兩個區塊也一起記：卡片變少時它們會往上移，跟著滑過去，不會瞬間跳位
+  const targets = root.value?.querySelectorAll('.slot, .recent, .how')
+  if (!targets || settings.reducedMotion) {
     filter.value = id
     return
   }
-  const state = Flip.getState(cards)
+  const state = Flip.getState(targets)
   filter.value = id
   await nextTick()
   run(() =>
     Flip.from(state, {
       duration: 0.45,
       ease: 'expo.out',
-      absolute: true,
-      scale: true,
+      // 留下的卡片留在格線裡，牆面一開始就是篩選後的高度；只有離場的卡片抽出來淡出。
+      // 全部設成 absolute 的話牆面會先塌掉，下面的區塊跳上來，動畫結束才又跳回去。
+      absoluteOnLeave: true,
       onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' }),
       onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.92, duration: 0.2, ease: 'power2.in' }),
     }),
@@ -100,28 +104,27 @@ async function choose(id: SkillId | 'all') {
     </nav>
 
     <main class="wall">
-      <RouterLink
-        v-for="g in games"
-        v-show="filter === 'all' || g.skill === filter"
-        :key="g.id"
-        :to="{ name: 'play', params: { id: g.id } }"
-        class="card"
-        :data-game="g.id"
-        :aria-label="`${g.name}，${t.skills[g.skill]}，${bestOf(g.id) !== undefined ? `${t.home.best} ${bestOf(g.id)}` : t.home.noBest}`"
-      >
-        <span class="cover-wrap"><GameCover :id="g.id" /></span>
-        <span class="card-body">
-          <span class="card-name">{{ g.name }}</span>
-          <span class="card-meta">
-            <span class="skill">{{ t.skills[g.skill] }}</span>
-            <span v-if="bestOf(g.id) !== undefined" class="best">
-              <span>{{ t.home.best }}</span>
-              <span class="num">{{ bestOf(g.id) }}</span>
+      <div v-for="g in games" v-show="filter === 'all' || g.skill === filter" :key="g.id" class="slot">
+        <RouterLink
+          :to="{ name: 'play', params: { id: g.id } }"
+          class="card"
+          :data-game="g.id"
+          :aria-label="`${g.name}，${t.skills[g.skill]}，${bestOf(g.id) !== undefined ? `${t.home.best} ${bestOf(g.id)}` : t.home.noBest}`"
+        >
+          <span class="cover-wrap"><GameCover :id="g.id" /></span>
+          <span class="card-body">
+            <span class="card-name">{{ g.name }}</span>
+            <span class="card-meta">
+              <span class="skill">{{ t.skills[g.skill] }}</span>
+              <span v-if="bestOf(g.id) !== undefined" class="best">
+                <span>{{ t.home.best }}</span>
+                <span class="num">{{ bestOf(g.id) }}</span>
+              </span>
+              <span v-else class="best muted">{{ t.home.noBest }}</span>
             </span>
-            <span v-else class="best muted">{{ t.home.noBest }}</span>
           </span>
-        </span>
-      </RouterLink>
+        </RouterLink>
+      </div>
     </main>
 
     <section v-if="recent.length" class="recent" aria-labelledby="recent-title">
@@ -228,6 +231,11 @@ async function choose(id: SkillId | 'all') {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-12);
+}
+
+/* 格線裡的一格，篩選動畫只動它；卡片撐滿整格，同一列的卡片一樣高 */
+.slot {
+  display: grid;
 }
 
 .card {

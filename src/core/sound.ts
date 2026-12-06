@@ -3,7 +3,7 @@
  * 瀏覽器規定要使用者先操作過才能出聲，所以 AudioContext 在第一次點擊時才建立。
  */
 
-export type SoundName = 'tap' | 'success' | 'fail' | 'perk' | 'stageClear'
+export type SoundName = 'tap' | 'success' | 'fail' | 'stageClear'
 
 export interface Sound {
   readonly muted: boolean
@@ -32,11 +32,6 @@ const PATTERNS: Record<SoundName, Note[]> = {
   fail: [
     { freq: 220, at: 0, dur: 0.12, type: 'triangle', gain: 0.16 },
     { freq: 146, at: 0.1, dur: 0.2, type: 'triangle', gain: 0.16 },
-  ],
-  perk: [
-    { freq: 523, at: 0, dur: 0.09, type: 'sine', gain: 0.1 },
-    { freq: 659, at: 0.08, dur: 0.09, type: 'sine', gain: 0.1 },
-    { freq: 784, at: 0.16, dur: 0.16, type: 'sine', gain: 0.1 },
   ],
   stageClear: [
     { freq: 523, at: 0, dur: 0.1, type: 'triangle', gain: 0.12 },

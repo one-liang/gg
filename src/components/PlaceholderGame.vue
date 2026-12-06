@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 佔位玩法：用按鈕模擬遊戲事件，證明平台的關卡、心、強化卡與結算都接得起來。
+// 佔位玩法：用按鈕模擬遊戲事件，證明平台的關卡、心與結算都接得起來。
 import { ref } from 'vue'
 import type { GameHandle, GameHost } from '../core/game'
 

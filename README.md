@@ -4,7 +4,7 @@
 
 線上玩：<https://one-liang.github.io/gg/>
 
-每款遊戲共用同一套輕度 Roguelike 迴圈：關卡越來越難、三顆心用完就結束、每過一關從三張強化卡挑一張，沒有永久成長。每一局都有本局編號（亂數種子），同一個編號，大家遇到的關卡和強化卡都一樣。分數只存在自己的瀏覽器裡。
+每款遊戲共用同一套街機式迴圈：關卡越來越難、三顆心用完就結束，過關後直接進下一關，沒有強化卡，也沒有永久成長。每一局都有本局編號（亂數種子），同一個編號，大家遇到的關卡都一樣。分數只存在自己的瀏覽器裡。
 
 | 遊戲 | 考什麼 | 一關是什麼 |
 |---|---|---|
@@ -38,9 +38,9 @@ Vue 3（`<script setup>`）、TypeScript、Vite、Vue Router（hash 模式）、
 ```
 src/
   core/         平台核心：亂數（rng）、一局的狀態機（run）、遊戲約定（game）、註冊（registry）、分數、音效
-  games/<id>/   每款遊戲：meta.ts（能力、規則版本、強化卡規格）與 Game.vue（玩法）
+  games/<id>/   每款遊戲：meta.ts（能力、規則版本）、logic.ts（純邏輯）與 Game.vue（玩法）
   i18n/         所有文字；平台在 zh-Hant.ts，每款遊戲在 games/<id>.ts
-  components/   共用元件：封面、心、強化卡三選一、結算、圖示
+  components/   共用元件：封面、心、結算、圖示
   views/        首頁與遊戲頁
   styles/       設計 token 與基本樣式
 ```
@@ -48,8 +48,8 @@ src/
 ## 新增一款遊戲
 
 1. 在 `src/core/game.ts` 的 `GameId` 加上代號。
-2. 建 `src/games/<id>/meta.ts`：能力、規則版本、強化卡規格。
-3. 建 `src/i18n/games/<id>.ts`：名稱、規則、強化卡文字與遊戲畫面文字，並加進 `src/i18n/zh-Hant.ts`。
+2. 建 `src/games/<id>/meta.ts`：能力與規則版本。
+3. 建 `src/i18n/games/<id>.ts`：名稱、規則與遊戲畫面文字，並加進 `src/i18n/zh-Hant.ts`。
 4. 建 `src/games/<id>/Game.vue`：接收 `host` prop，用 `host.report()` 回報得分、失誤、扣心與過關，並用 `defineExpose<GameHandle>()` 公開 `start`、`pause`、`resume`、`destroy`。亂數一律用 `host.stageRng()`，計時一律用 `gsap.ticker`，暫停時才會真的停住。可以參考 `src/games/stack/Game.vue`。
 5. 在 `src/core/registry.ts` 註冊，並在 `src/components/GameCover.vue` 畫封面。
 

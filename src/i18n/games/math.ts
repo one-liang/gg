@@ -3,15 +3,8 @@ import type { GameCopy } from '../types'
 export const math = {
   name: '神機妙算',
   rule: '算式出現就判斷對或錯；答得快、連續答對都有加成。每 8 題一關，從加減進階到加減乘除混合；答錯或超時扣一顆心。',
-  perks: {
-    skip: { name: '跳過', description: '多一次跳過：略過眼前這題，不扣心、不斷連擊。' },
-    freeze: { name: '時間暫停', description: '下一題的倒數暫停 5 秒。' },
-    double: { name: '雙倍分數', description: '接下來 5 題分數加倍。' },
-    moreTime: { name: '多想一下', description: '每題倒數增加 1 秒。' },
-    heal: { name: '補心', description: '立刻回復一顆心。' },
-  },
   ui: {
-    aria: '神機妙算遊戲區。判斷算式對或錯：按左方向鍵或 F 選「錯」，按右方向鍵或 J 選「對」；有跳過次數時，按下方向鍵或 S 跳過。',
+    aria: '神機妙算遊戲區。判斷算式對或錯：按左方向鍵或 F 選「錯」，按右方向鍵或 J 選「對」。',
     ask: '對還是錯？',
     yes: '對',
     no: '錯',
@@ -24,12 +17,6 @@ export const math = {
     /** equation 是帶正確答案的算式；wasTrue 表示畫面上的算式本來就對。 */
     wrong: (equation: string, wasTrue: boolean) => (wasTrue ? `答錯了，${equation} 是對的` : `答錯了，應該是 ${equation}`),
     timeout: (equation: string, wasTrue: boolean) => (wasTrue ? `時間到，${equation} 是對的` : `時間到，應該是 ${equation}`),
-    skipped: '跳過這題',
-    skip: (n: number) => `跳過・剩 ${n} 次`,
-    skipLabel: (n: number) => `跳過這題，不扣心，還剩 ${n} 次`,
-    frozen: (seconds: number) => `時間暫停 ${seconds} 秒`,
-    doubleLeft: (n: number) => `×2 剩 ${n} 題`,
-    doubleLabel: (n: number) => `分數加倍，還剩 ${n} 題`,
     plus: '加',
     minus: '減',
     times: '乘',

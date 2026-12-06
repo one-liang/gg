@@ -28,8 +28,6 @@ export const DELTA_FLOOR = 0.025
 export const TIME_START_MS = 7000
 export const TIME_STEP_MS = 300
 export const TIME_FLOOR_MS = 4500
-/** 「多想一下」每層加的時間。 */
-export const EXTRA_TIME_MS = 2000
 
 /** 計分：答對基本分 + 速度加分（最多 10）+ 連擊加成（每連擊 2 分，最多算到 10 連擊）。 */
 export const BASE_POINTS = 10
@@ -79,7 +77,7 @@ export function deltaFor(progress: number): number {
   return Math.max(DELTA_FLOOR, DELTA_START * DELTA_DECAY ** p)
 }
 
-/** 這一關每題的基本秒數（不含強化卡）。 */
+/** 這一關每題的作答秒數。 */
 export function timeLimitFor(stage: number): number {
   return Math.max(TIME_FLOOR_MS, TIME_START_MS - TIME_STEP_MS * (normalizeStage(stage) - 1))
 }
@@ -96,7 +94,7 @@ export function speedBonus(elapsedMs: number, limitMs: number): number {
 export interface ScoreInput {
   /** 從開始作答到點中花了多久。 */
   elapsedMs: number
-  /** 基本秒數（不含「多想一下」，加時不會讓分數變多）。 */
+  /** 這一題的作答秒數。 */
   limitMs: number
   /** 這次答對之後的連擊數。 */
   combo: number
@@ -254,9 +252,12 @@ export interface Question extends Swatch {
   answer: number
   /** 這一題的亮度差。 */
   delta: number
-  /** 基本秒數（不含強化卡）。 */
+  /** 這一題的作答秒數。 */
   timeMs: number
-  /** 錯誤格子的隨機順序；「刪去一半」從前面拿。 */
+  /**
+   * 錯誤格子的隨機順序。畫面目前用不到，但這次洗牌要留著：
+   * 它會用掉關卡亂數，拿掉的話同一個本局編號後面幾題的顏色和位置都會變。
+   */
   decoys: number[]
 }
 
@@ -291,11 +292,6 @@ export function generateStage(rng: Rng, stage: number): Question[] {
     list.push(q)
   }
   return list
-}
-
-/** 「刪去一半」要淡掉的格子：錯誤格子的一半（無條件捨去）。 */
-export function halveTargets(question: Pick<Question, 'decoys'>): number[] {
-  return question.decoys.slice(0, Math.floor(question.decoys.length / 2))
 }
 
 // ── 鍵盤與位置 ────────────────────────────────────────

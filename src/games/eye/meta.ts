@@ -1,16 +1,8 @@
 import type { GameMeta } from '../../core/game'
 
-export type EyePerk = 'halve' | 'moreTime' | 'hint' | 'guard' | 'heal'
-
-export const eyeMeta: GameMeta<EyePerk> = {
+export const eyeMeta: GameMeta = {
   id: 'eye',
   skill: 'perception',
-  rulesVersion: 1,
-  perks: [
-    { id: 'halve', maxStacks: 2 },
-    { id: 'moreTime', maxStacks: 3 },
-    { id: 'hint', maxStacks: 2 },
-    { id: 'guard', maxStacks: 2 },
-    { id: 'heal', instant: true, heal: 1 },
-  ],
+  // 2：拿掉強化卡，分數不跟有強化卡時的紀錄混在一起比
+  rulesVersion: 2,
 }

@@ -12,18 +12,6 @@ describe('registry', () => {
     expect(skills.map((s) => s.label)).toEqual(['時機', '眼力', '記憶', '解謎', '心算', '反應'])
   })
 
-  it('每款有 4–5 張強化卡，都有名稱與說明，id 不重複', () => {
-    for (const g of games) {
-      expect(g.perks.length).toBeGreaterThanOrEqual(4)
-      expect(g.perks.length).toBeLessThanOrEqual(5)
-      expect(new Set(g.perks.map((p) => p.id)).size).toBe(g.perks.length)
-      for (const p of g.perks) {
-        expect(p.name.length).toBeGreaterThan(0)
-        expect(p.description.length).toBeGreaterThan(0)
-      }
-    }
-  })
-
   it('每款都有規則文字、規則版本與載入函式', () => {
     for (const g of games) {
       expect(g.rule.length).toBeGreaterThan(10)
