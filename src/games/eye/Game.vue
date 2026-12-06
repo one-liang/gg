@@ -1,31 +1,26 @@
 <script setup lang="ts">
 // 火眼金睛：一格顏色稍微不同，點中它。每 5 題一關，每題有自己的倒數。
-// 點錯或超時扣一顆心並揭曉答案，接著換下一題（仍算在 5 題裡）；
-// 有「失手保護」時點錯不扣心，那一格淡掉，繼續找。
+// 點錯或超時扣一顆心並揭曉答案，接著換下一題（仍算在 5 題裡）。
 // 所有等待都用 gsap.ticker 的時間累加，暫停時真的停住；暫停時也會蓋住顏色，不能趁暫停慢慢找。
 import { useElementSize } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import Icon from '../../components/Icon.vue'
-import type { IconName } from '../../components/icons'
 import { useGsap } from '../../composables/useGsap'
 import type { GameHandle, GameHost } from '../../core/game'
 import { t } from '../../i18n/zh-Hant'
 import {
   carryFocus,
   cellPosition,
-  EXTRA_TIME_MS,
   generateStage,
-  halveTargets,
   moveFocus,
   pointsFor,
   QUESTIONS_PER_STAGE,
   type Direction,
   type Question,
 } from './logic'
-import type { EyePerk } from './meta'
 
-const props = defineProps<{ host: GameHost<EyePerk> }>()
+const props = defineProps<{ host: GameHost }>()
 const ui = t.games.eye.ui
 
 /** 格子彈出後才開始倒數（毫秒）；彈出時已經可以點。 */
@@ -47,16 +42,10 @@ type Outcome = 'hit' | 'miss'
 
 interface Floater {
   id: number
-  kind: 'points' | 'guard'
   text: string
   /** 在盤面上的位置（百分比）。 */
   x: number
   y: number
-}
-
-interface Notice {
-  icon: IconName
-  text: string
 }
 
 const ARROWS: Record<string, Direction> = {
@@ -76,17 +65,13 @@ const questions = shallowRef<Question[]>([])
 const qIndex = ref(0)
 const phase = ref<Phase>('idle')
 const outcomes = ref<(Outcome | null)[]>([])
-const dimmed = ref<number[]>([])
-const eliminated = ref<number[]>([])
 const revealed = ref(false)
 const wrongIndex = ref<number | null>(null)
 const burstIndex = ref<number | null>(null)
-const hintIndex = ref<number | null>(null)
 const focusIndex = ref(0)
 const concealed = ref(false)
 const seconds = ref(0)
 const lowTime = ref(false)
-const notices = ref<Notice[]>([])
 const status = ref('')
 const floaters = ref<Floater[]>([])
 
@@ -94,13 +79,10 @@ let running = false
 /** 目前階段（彈出、作答、回饋）已經過的毫秒數。 */
 let phaseMs = 0
 let feedbackMs = 0
-/** 這題的總時間（含「多想一下」）與基本時間（算速度加分用）。 */
+/** 這題的作答時間。 */
 let limitMs = 0
-let baseLimitMs = 0
-let extraMs = 0
 /** 開始作答後已用的時間。 */
 let answerMs = 0
-let hintPending = false
 let lastSize = 0
 let nextId = 1
 
@@ -113,8 +95,6 @@ const labels = computed(() =>
     return ui.cell(row, col)
   }),
 )
-const dimmedSet = computed(() => new Set(dimmed.value))
-const eliminatedSet = computed(() => new Set(eliminated.value))
 const accepting = computed(() => phase.value === 'intro' || phase.value === 'answering')
 
 const side = computed(() => Math.floor(Math.min(boardW.value, boardH.value - PANEL_H - GROUP_GAP, MAX_SIDE)))
@@ -126,13 +106,9 @@ const gridStyle = computed(() => {
   return { '--n': String(n), '--half-gap': `${gap / 2}px`, '--tile-r': `${radius}px` }
 })
 
-function isGhost(i: number) {
-  return dimmedSet.value.has(i) || eliminatedSet.value.has(i)
-}
-
 function tileStyle(i: number) {
   const q = question.value
-  if (!q || concealed.value || isGhost(i)) return undefined
+  if (!q || concealed.value) return undefined
   return { background: i === q.answer ? q.odd : q.base }
 }
 
@@ -153,31 +129,19 @@ function tileEls(): HTMLElement[] {
 function beginQuestion() {
   const q = question.value
   if (!q) return
-  const { run } = props.host
   const hadFocus = !!gridEl.value && gridEl.value.contains(document.activeElement)
   focusIndex.value = carryFocus(focusIndex.value, lastSize || q.size, q.size)
   lastSize = q.size
 
-  const halve = run.hasPerk('halve') && run.consumePerk('halve')
-  hintPending = run.hasPerk('hint') && run.consumePerk('hint')
-  dimmed.value = halve ? halveTargets(q) : []
-  const list: Notice[] = []
-  if (halve) list.push({ icon: 'half', text: ui.halveOn })
-  if (hintPending) list.push({ icon: 'eye', text: ui.hintOn })
-  notices.value = list
-
-  eliminated.value = []
   revealed.value = false
   wrongIndex.value = null
   burstIndex.value = null
-  hintIndex.value = null
-  baseLimitMs = q.timeMs
-  limitMs = q.timeMs + extraMs
+  limitMs = q.timeMs
   answerMs = 0
   phaseMs = 0
   phase.value = 'intro'
   paintTimer()
-  status.value = [ui.question(q.index + 1, QUESTIONS_PER_STAGE), ...list.map((n) => n.text)].join('。')
+  status.value = ui.question(q.index + 1, QUESTIONS_PER_STAGE)
 
   void nextTick(() => {
     popIn()
@@ -188,11 +152,6 @@ function beginQuestion() {
 function enterAnswering() {
   phase.value = 'answering'
   phaseMs = 0
-  const q = question.value
-  if (hintPending && q) {
-    hintPending = false
-    pulseHint(q.answer)
-  }
 }
 
 function enterFeedback(ms: number) {
@@ -246,7 +205,7 @@ function paintTimer() {
 
 function pick(i: number) {
   const q = question.value
-  if (!running || !q || !accepting.value || isGhost(i)) return
+  if (!running || !q || !accepting.value) return
   focusIndex.value = i
   const { host } = props
 
@@ -255,21 +214,11 @@ function pick(i: number) {
     enterFeedback(CORRECT_MS)
     host.report({ type: 'hit' })
     const combo = host.run.snapshot.combo
-    const points = pointsFor({ elapsedMs: answerMs, limitMs: baseLimitMs, combo })
+    const points = pointsFor({ elapsedMs: answerMs, limitMs, combo })
     host.report({ type: 'score', points })
     host.sound.play('success')
     status.value = ui.correct(points)
     celebrate(i, points)
-    return
-  }
-
-  // 失手保護：不扣心、只斷連擊，那一格淡掉，繼續找
-  if (host.run.hasPerk('guard') && host.run.consumePerk('guard')) {
-    host.report({ type: 'miss' })
-    eliminated.value = [...eliminated.value, i]
-    shake(i)
-    float('guard', ui.guarded, i)
-    status.value = ui.guardedStatus
     return
   }
 
@@ -363,7 +312,7 @@ function popIn() {
 
 function celebrate(i: number, points: number) {
   if (!props.host.reducedMotion) burstIndex.value = i
-  float('points', ui.points(points), i)
+  float(ui.points(points), i)
   void nextTick(() => {
     const els = tileEls()
     const hit = els[i]
@@ -414,37 +363,10 @@ function reveal(answer: number, wrong: number | null) {
   })
 }
 
-function pulseHint(i: number) {
-  hintIndex.value = i
-  void nextTick(() => {
-    const ring = gridEl.value?.querySelector('.hint-ring')
-    const tile = tileEls()[i]
-    const reduced = props.host.reducedMotion
-    animate(() => {
-      if (ring) {
-        gsap.fromTo(
-          ring,
-          { opacity: 0, scale: reduced ? 1 : 1.3 },
-          {
-            keyframes: [
-              { opacity: 1, scale: 1, duration: 0.25, ease: 'expo.out' },
-              { opacity: 0, duration: 0.45, delay: 0.4, ease: 'power1.in' },
-            ],
-            onComplete: () => {
-              if (hintIndex.value === i) hintIndex.value = null
-            },
-          },
-        )
-      }
-      if (tile && !reduced) gsap.fromTo(tile, { scale: 1 }, { scale: 1.12, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' })
-    })
-  })
-}
-
-function float(kind: Floater['kind'], text: string, i: number) {
+function float(text: string, i: number) {
   const n = size.value
   const { row, col } = cellPosition(i, n)
-  const item: Floater = { id: nextId++, kind, text, x: ((col - 0.5) / n) * 100, y: ((row - 0.5) / n) * 100 }
+  const item: Floater = { id: nextId++, text, x: ((col - 0.5) / n) * 100, y: ((row - 0.5) / n) * 100 }
   floaters.value.push(item)
   const remove = () => void (floaters.value = floaters.value.filter((f) => f.id !== item.id))
   void nextTick(() => {
@@ -483,7 +405,6 @@ defineExpose<GameHandle>({
     const { host } = props
     // 題目只在開關時用關卡亂數產生一次，之後怎麼點都不會改變
     questions.value = generateStage(host.stageRng(), n)
-    extraMs = EXTRA_TIME_MS * host.run.perkStacks('moreTime')
     qIndex.value = 0
     outcomes.value = Array.from({ length: QUESTIONS_PER_STAGE }, () => null)
     floaters.value = []
@@ -502,7 +423,6 @@ defineExpose<GameHandle>({
   },
   destroy() {
     running = false
-    hintPending = false
     phase.value = 'done'
   },
 })
@@ -516,12 +436,6 @@ defineExpose<GameHandle>({
           <ol class="pips">
             <li v-for="i in QUESTIONS_PER_STAGE" :key="i" class="pip" :class="pipState(i - 1)"></li>
           </ol>
-          <div class="notices">
-            <span v-for="n in notices" :key="n.text" class="notice">
-              <Icon :name="n.icon" :size="14" :stroke="2.2" />
-              {{ n.text }}
-            </span>
-          </div>
           <span class="clock" :class="{ low: lowTime }">
             <Icon name="clock" :size="16" />
             <span class="num">{{ seconds }}</span>
@@ -545,14 +459,11 @@ defineExpose<GameHandle>({
           :key="i"
           type="button"
           class="cell"
-          :class="{
-            ghost: isGhost(i),
-            answer: revealed && i === question?.answer,
-          }"
+          :class="{ answer: revealed && i === question?.answer }"
           :data-cell="i"
           :tabindex="i === focusIndex ? 0 : -1"
           :aria-label="labels[i]"
-          :aria-disabled="isGhost(i) || !accepting ? 'true' : undefined"
+          :aria-disabled="!accepting ? 'true' : undefined"
           @pointerdown.prevent="onPointer(i, $event)"
           @click="onClick(i, $event)"
         >
@@ -562,7 +473,6 @@ defineExpose<GameHandle>({
             class="burst"
             :style="{ borderColor: question.odd }"
           ></span>
-          <span v-if="hintIndex === i && !concealed" class="hint-ring"></span>
           <span v-if="revealed && wrongIndex === i" class="badge">
             <span class="badge-dot"><Icon name="close" :size="16" :stroke="3" /></span>
           </span>
@@ -574,10 +484,7 @@ defineExpose<GameHandle>({
           class="float-anchor"
           :style="{ left: `${f.x}%`, top: `${f.y}%` }"
         >
-          <span class="floater" :class="f.kind" :data-float="f.id">
-            <Icon v-if="f.kind === 'guard'" name="shield" :size="16" :stroke="2.4" />
-            <span :class="{ num: f.kind === 'points' }">{{ f.text }}</span>
-          </span>
+          <span class="floater num" :data-float="f.id">{{ f.text }}</span>
         </span>
       </div>
     </div>
@@ -660,28 +567,6 @@ defineExpose<GameHandle>({
   box-shadow: inset 0 0 0 2px var(--danger);
 }
 
-.notices {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.notice {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
-  background: var(--g-soft);
-  color: var(--g-strong);
-  font-size: var(--fs-12);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .clock {
   display: inline-flex;
   align-items: center;
@@ -759,10 +644,6 @@ defineExpose<GameHandle>({
   outline-offset: -2px;
 }
 
-.cell.ghost {
-  cursor: default;
-}
-
 .tile {
   display: block;
   width: 100%;
@@ -770,11 +651,6 @@ defineExpose<GameHandle>({
   border-radius: var(--tile-r);
   background: var(--line);
   will-change: transform, opacity;
-}
-
-.cell.ghost .tile {
-  background: var(--ground);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
 /* 揭曉答案：白邊加深色外框，淺色或深色的格子上都看得到 */
@@ -793,17 +669,6 @@ defineExpose<GameHandle>({
   inset: var(--half-gap);
   border: 3px solid;
   border-radius: var(--tile-r);
-  pointer-events: none;
-}
-
-.hint-ring {
-  position: absolute;
-  inset: calc(var(--half-gap) - 4px);
-  border-radius: calc(var(--tile-r) + 4px);
-  box-shadow:
-    0 0 0 3px var(--g-strong),
-    inset 0 0 0 2px var(--surface);
-  opacity: 0;
   pointer-events: none;
 }
 
@@ -846,14 +711,5 @@ defineExpose<GameHandle>({
   line-height: 1.2;
   white-space: nowrap;
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
-}
-
-.floater.guard {
-  color: var(--ink);
-  font-size: var(--fs-15);
-}
-
-.floater.guard :deep(svg) {
-  color: var(--success);
 }
 </style>

@@ -17,7 +17,6 @@ import {
   type Op,
   type Question,
 } from './logic'
-import { mathMeta } from './meta'
 
 const SEEDS = Array.from({ length: 160 }, (_, i) => `M${i.toString(16).toUpperCase().padStart(3, '0')}-TEST`)
 
@@ -73,8 +72,8 @@ describe('出題：可重現', () => {
   })
 
   it('跟平台的 Run.stageRng 接起來也一樣', () => {
-    const a = new Run({ seed: '4F2A-91C0', perks: mathMeta.perks })
-    const b = new Run({ seed: '4F2A-91C0', perks: mathMeta.perks })
+    const a = new Run({ seed: '4F2A-91C0' })
+    const b = new Run({ seed: '4F2A-91C0' })
     expect(generateStage(a.stageRng(5), 5)).toEqual(generateStage(b.stageRng(5), 5))
   })
 
@@ -246,9 +245,8 @@ describe('倒數', () => {
     expect(timeLimitMs(20)).toBeLessThanOrEqual(3100)
   })
 
-  it('多想一下每層加 1 秒，兩個運算子多 1 秒', () => {
-    expect(timeLimitMs(3, 2)).toBe(timeLimitMs(3) + 2000)
-    expect(timeLimitMs(5, 0, true)).toBe(timeLimitMs(5) + 1000)
+  it('兩個運算子多 1 秒', () => {
+    expect(timeLimitMs(5, true)).toBe(timeLimitMs(5) + 1000)
   })
 })
 
@@ -262,12 +260,9 @@ describe('計分', () => {
   })
 
   it('10 + 速度加分 + 2 × 連擊（最多算到 10）', () => {
-    expect(scoreFor({ remainingMs: 5000, limitMs: 5000, combo: 1, doubled: false })).toBe(22)
-    expect(scoreFor({ remainingMs: 0, limitMs: 5000, combo: 0, doubled: false })).toBe(10)
-    expect(scoreFor({ remainingMs: 0, limitMs: 5000, combo: 25, doubled: false })).toBe(10 + 2 * COMBO_CAP)
-  })
-
-  it('雙倍分數期間乘 2', () => {
-    expect(scoreFor({ remainingMs: 2500, limitMs: 5000, combo: 3, doubled: true })).toBe((10 + 5 + 6) * 2)
+    expect(scoreFor({ remainingMs: 5000, limitMs: 5000, combo: 1 })).toBe(22)
+    expect(scoreFor({ remainingMs: 0, limitMs: 5000, combo: 0 })).toBe(10)
+    expect(scoreFor({ remainingMs: 0, limitMs: 5000, combo: 25 })).toBe(10 + 2 * COMBO_CAP)
+    expect(scoreFor({ remainingMs: 2500, limitMs: 5000, combo: 3 })).toBe(10 + 5 + 6)
   })
 })

@@ -52,14 +52,8 @@ export interface Difficulty {
   twoOpsAddMax: number
 }
 
-/** 每關幾題（超時、跳過也算一題）。 */
+/** 每關幾題（超時也算一題）。 */
 export const QUESTIONS_PER_STAGE = 8
-/** 「時間暫停」讓倒數停住多久。 */
-export const FREEZE_MS = 5000
-/** 「雙倍分數」持續幾題。 */
-export const DOUBLE_QUESTIONS = 5
-/** 「多想一下」每層加多少時間。 */
-export const MORE_TIME_MS = 1000
 /** 有兩個運算子的題目多給的時間。 */
 export const TWO_OPS_BONUS_MS = 1000
 /** 倒數的下限與第 1 關多出的時間：第 1 關 5 秒，之後每關剩 80%，逐漸接近 3 秒。 */
@@ -378,11 +372,11 @@ export function generateStage(rng: Rng, stage: number, count: number = QUESTIONS
 
 // ── 倒數與計分 ───────────────────────────────────────
 
-/** 每題的倒數毫秒數：第 1 關 5 秒，逐關接近 3 秒；兩個運算子多 1 秒，「多想一下」每層多 1 秒。 */
-export function timeLimitMs(stage: number, moreTimeStacks = 0, twoOpsQuestion = false): number {
+/** 每題的倒數毫秒數：第 1 關 5 秒，逐關接近 3 秒；兩個運算子多 1 秒。 */
+export function timeLimitMs(stage: number, twoOpsQuestion = false): number {
   const s = Math.max(1, Math.floor(stage))
   const base = Math.round((MIN_TIME_MS + EXTRA_TIME_MS * TIME_DECAY ** (s - 1)) / 100) * 100
-  return base + (twoOpsQuestion ? TWO_OPS_BONUS_MS : 0) + Math.max(0, moreTimeStacks) * MORE_TIME_MS
+  return base + (twoOpsQuestion ? TWO_OPS_BONUS_MS : 0)
 }
 
 /** 速度加分：剩下的時間比例 × 10，四捨五入。 */
@@ -397,13 +391,9 @@ export interface ScoreInput {
   limitMs: number
   /** 答對這題之後的連擊數。 */
   combo: number
-  /** 是否在「雙倍分數」期間。 */
-  doubled: boolean
 }
 
-/** 答對一題的分數：10 + 速度加分（0–10）+ 2 × 連擊（最多算到 10），雙倍期間再乘 2。 */
-export function scoreFor({ remainingMs, limitMs, combo, doubled }: ScoreInput): number {
-  const points =
-    BASE_POINTS + speedBonus(remainingMs, limitMs) + COMBO_POINTS * Math.min(Math.max(0, combo), COMBO_CAP)
-  return doubled ? points * 2 : points
+/** 答對一題的分數：10 + 速度加分（0–10）+ 2 × 連擊（最多算到 10）。 */
+export function scoreFor({ remainingMs, limitMs, combo }: ScoreInput): number {
+  return BASE_POINTS + speedBonus(remainingMs, limitMs) + COMBO_POINTS * Math.min(Math.max(0, combo), COMBO_CAP)
 }

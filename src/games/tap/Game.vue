@@ -12,8 +12,6 @@ import {
   TIMER_GAP,
   TIMER_PAD,
   buildWave,
-  chainVictims,
-  effectiveLife,
   hitPoints,
   hitRadius,
   pickNearest,
@@ -23,9 +21,8 @@ import {
   type Placed,
   type SpawnKind,
 } from './logic'
-import type { TapPerk } from './meta'
 
-const props = defineProps<{ host: GameHost<TapPerk> }>()
+const props = defineProps<{ host: GameHost }>()
 const ui = t.games.tap.ui
 
 /** 每格最多推進的時間（秒），卡頓時不會一口氣跳太多。 */
@@ -42,7 +39,7 @@ const SPARK_Y = -36
 const BURST_DOTS = 8
 const BOOM_SHARDS = 6
 
-type ItemState = 'live' | 'hit' | 'expired' | 'boom' | 'saved' | 'fade'
+type ItemState = 'live' | 'hit' | 'expired' | 'boom' | 'fade'
 
 /** 畫面要的資料（reactive）。 */
 interface ItemView {
@@ -88,15 +85,13 @@ interface Candidate {
   live: Live
 }
 
-type FxKind = 'burst' | 'boom' | 'shield' | 'float' | 'link'
-type FxTone = 'score' | 'gold' | 'miss' | 'safe'
+type FxKind = 'burst' | 'boom' | 'float'
+type FxTone = 'score' | 'gold' | 'miss'
 interface Fx {
   id: number
   kind: FxKind
   x: number
   y: number
-  x2?: number
-  y2?: number
   size?: number
   text?: string
   tone?: FxTone
@@ -122,9 +117,8 @@ const W = computed(() => fieldW.value || measured.value.w)
 const H = computed(() => fieldH.value || measured.value.h)
 const progressPct = computed(() => (total.value ? (resolved.value / total.value) * 100 : 0))
 const targetsLeft = computed(() => targetsTotal.value - targetsDone.value)
-const links = computed(() => effects.value.filter((f) => f.kind === 'link'))
 const floats = computed(() => effects.value.filter((f) => f.kind === 'float'))
-const marks = computed(() => effects.value.filter((f) => f.kind !== 'link' && f.kind !== 'float'))
+const marks = computed(() => effects.value.filter((f) => f.kind !== 'float'))
 const reduced = computed(() => props.host.reducedMotion)
 
 let running = false
@@ -134,9 +128,6 @@ let field: Field = { w: 360, h: 560 }
 let wave: Placed[] = []
 let nextSpawn = 0
 let clearAt: number | null = null
-let lifeScale = 1
-let bigHitStacks = 0
-let chain = false
 let nextId = 1
 let announceFlip = false
 const lives = new Map<number, Live>()
@@ -205,7 +196,7 @@ function spawn(s: Placed) {
     kind: s.kind,
     size: s.size,
     born: s.at,
-    life: effectiveLife(s, lifeScale),
+    life: s.life,
     done: false,
     view,
     el: null,
@@ -316,7 +307,7 @@ function onPointer(e: PointerEvent) {
       x: live.view.fx * rect.width,
       y: live.view.fy * rect.height,
       r,
-      hitR: hitRadius(live.kind, r, bigHitStacks),
+      hitR: hitRadius(live.kind, r),
       kind: live.kind,
       progress,
       live,
@@ -326,39 +317,26 @@ function onPointer(e: PointerEvent) {
   // 點到空白處：什麼都不做，不扣分
   if (!picked) return
   if (picked.kind === 'bomb') hitBomb(picked)
-  else hitTargets(picked, candidates)
+  else hitTarget(picked)
 }
 
-function hitTargets(picked: Candidate, candidates: Candidate[]) {
+function hitTarget(c: Candidate) {
   const { host } = props
-  const victims = chain ? chainVictims(picked, candidates) : []
-  for (const v of victims) link(picked.x, picked.y, v.x, v.y)
-  for (const c of [picked, ...victims]) {
-    const gold = c.kind === 'gold'
-    resolve(c.live)
-    host.report({ type: 'hit' })
-    const points = hitPoints(gold ? 'gold' : 'target', c.progress, host.run.snapshot.combo)
-    host.report({ type: 'score', points })
-    leave(c.live, 'hit')
-    burst(c.x, c.y, c.r, gold)
-    float(ui.points(points), c.x, c.y - c.r - 6, gold ? 'gold' : 'score')
-  }
-  host.sound.play(victims.length > 0 || picked.kind === 'gold' ? 'success' : 'tap')
+  const gold = c.kind === 'gold'
+  resolve(c.live)
+  host.report({ type: 'hit' })
+  const points = hitPoints(gold ? 'gold' : 'target', c.progress, host.run.snapshot.combo)
+  host.report({ type: 'score', points })
+  leave(c.live, 'hit')
+  burst(c.x, c.y, c.r, gold)
+  float(ui.points(points), c.x, c.y - c.r - 6, gold ? 'gold' : 'score')
+  host.sound.play(gold ? 'success' : 'tap')
   showHint.value = false
 }
 
 function hitBomb(c: Candidate) {
   const { host } = props
   resolve(c.live)
-  const saved = host.run.hasPerk('bombGuard') && host.run.consumePerk('bombGuard')
-  if (saved) {
-    leave(c.live, 'saved')
-    shieldPop(c.x, c.y)
-    float(ui.shield, c.x, c.y - c.r - 18, 'safe')
-    announce(ui.shieldAnnounce)
-    host.report({ type: 'miss' })
-    return
-  }
   leave(c.live, 'boom')
   boom(c.x, c.y)
   shake()
@@ -417,8 +395,6 @@ function leaveVars(state: ItemState): gsap.TweenVars {
         : { scale: 0.82, opacity: 0, duration: 0.36, delay: 0.1, ease: 'power1.in' }
     case 'boom':
       return still ? { opacity: 0, duration: 0.16 } : { scale: 1.4, opacity: 0, duration: 0.22, ease: 'power2.out' }
-    case 'saved':
-      return still ? { opacity: 0, duration: 0.3 } : { scale: 0.85, opacity: 0, duration: 0.3, ease: 'power1.out' }
     default:
       return still ? { opacity: 0, duration: 0.3 } : { scale: 0.9, opacity: 0, duration: 0.3, ease: 'power1.out' }
   }
@@ -516,25 +492,6 @@ function boom(x: number, y: number) {
   })
 }
 
-function shieldPop(x: number, y: number) {
-  addFx({ kind: 'shield', x, y }, (el) => {
-    const icon = el.querySelector('.fx-shield')
-    const tl = gsap.timeline()
-    if (reduced.value) {
-      tl.fromTo(icon, { opacity: 0 }, { opacity: 1, duration: 0.12 }).to(icon, { opacity: 0, duration: 0.25, delay: 0.5 })
-      return tl
-    }
-    tl.fromTo(icon, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.6)' }).to(icon, {
-      y: -14,
-      opacity: 0,
-      duration: 0.3,
-      ease: 'power1.in',
-      delay: 0.35,
-    })
-    return tl
-  })
-}
-
 function float(text: string, x: number, y: number, tone: FxTone) {
   addFx({ kind: 'float', x, y, text, tone }, (el) => {
     if (reduced.value) {
@@ -554,10 +511,6 @@ function float(text: string, x: number, y: number, tone: FxTone) {
       },
     )
   })
-}
-
-function link(x: number, y: number, x2: number, y2: number) {
-  addFx({ kind: 'link', x, y, x2, y2 }, (el) => gsap.fromTo(el, { opacity: 1 }, { opacity: 0, duration: 0.4, ease: 'power1.in' }))
 }
 
 function shake() {
@@ -628,12 +581,8 @@ function start(n: number) {
   const rect = fieldEl.value?.getBoundingClientRect()
   field = { w: rect?.width || fieldW.value || 360, h: rect?.height || fieldH.value || 560 }
   measured.value = { ...field }
-  // 強化卡在每關開始時讀一次
-  lifeScale = 1.25 ** host.run.perkStacks('slow')
-  bigHitStacks = host.run.perkStacks('bigHit')
-  chain = host.run.hasPerk('chain')
   const rng = host.stageRng()
-  wave = placeSpawns(buildWave(rng, n), field, rng.fork('place'), { lifeScale })
+  wave = placeSpawns(buildWave(rng, n), field, rng.fork('place'))
   total.value = wave.length
   targetsTotal.value = wave.filter((s) => s.kind !== 'bomb').length
   showHint.value = n === 1
@@ -691,19 +640,6 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
       <p v-if="showHint" class="hint">{{ ui.hint }}</p>
 
       <div ref="fieldEl" class="field">
-        <svg class="links" aria-hidden="true">
-          <line
-            v-for="l in links"
-            :key="l.id"
-            class="link"
-            :data-fx="l.id"
-            :x1="l.x"
-            :y1="l.y"
-            :x2="l.x2"
-            :y2="l.y2"
-          />
-        </svg>
-
         <div
           v-for="item in items"
           :key="item.id"
@@ -784,10 +720,6 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
             <span class="fx-ring"></span>
             <span v-for="i in BOOM_SHARDS" :key="i" class="fx-shard"></span>
           </template>
-          <svg v-else-if="fx.kind === 'shield'" class="fx-shield" viewBox="-26 -26 52 52" width="52" height="52">
-            <path class="s-body" d="M0 -20L16 -13.5V-2C16 8.5 9 15.5 0 20C-9 15.5 -16 8.5 -16 -2V-13.5Z" />
-            <path class="s-check" d="M-7 0L-2 5.5L8 -5" />
-          </svg>
         </div>
 
         <span
@@ -895,22 +827,6 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
   font-weight: 700;
   color: var(--ink-3);
   pointer-events: none;
-}
-
-.links {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.link {
-  stroke: var(--g-strong);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 9;
 }
 
 /* ── 目標與炸彈 ── */
@@ -1107,28 +1023,6 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
   background: #2b2118;
 }
 
-.fx-shield {
-  position: absolute;
-  left: -26px;
-  top: -26px;
-  overflow: visible;
-}
-
-.s-body {
-  fill: var(--success);
-  stroke: #ffffff;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.s-check {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .fx-float {
   position: absolute;
   z-index: 4;
@@ -1151,16 +1045,5 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
 .fx-float.miss {
   font-size: var(--fs-15);
   color: var(--miss);
-}
-
-.fx-float.safe {
-  padding: 2px var(--sp-12);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  font-size: var(--fs-13);
-  font-weight: 700;
-  color: var(--success);
-  text-shadow: none;
 }
 </style>

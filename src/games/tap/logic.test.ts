@@ -2,14 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/rng'
 import {
   BOMB_LIFE_FLOOR,
-  CHAIN_REACH,
   GOLD_LIFE_FLOOR,
   LIFE_FLOOR,
   MIN_HIT_RADIUS,
   MIN_TARGET_SIZE,
   buildWave,
-  chainVictims,
-  effectiveLife,
   extentRadius,
   hitPoints,
   hitRadius,
@@ -124,22 +121,16 @@ describe('buildWave', () => {
     const tight = wave.slice(1).filter((s, i) => s.at - wave[i]!.at < 0.35)
     expect(tight.length).toBeGreaterThan(0)
   })
-
-  it('「放慢」只拉長目標，不拉長炸彈', () => {
-    expect(effectiveLife({ kind: 'target', life: 1 }, 1.25)).toBeCloseTo(1.25)
-    expect(effectiveLife({ kind: 'gold', life: 1 }, 1.5625)).toBeCloseTo(1.5625)
-    expect(effectiveLife({ kind: 'bomb', life: 2 }, 1.25)).toBe(2)
-  })
 })
 
 describe('placeSpawns', () => {
-  const overlaps = (placed: Placed[], lifeScale: number, gap: number) => {
+  const overlaps = (placed: Placed[], gap: number) => {
     const bad: [number, number][] = []
     for (let i = 0; i < placed.length; i++) {
       for (let j = 0; j < i; j++) {
         const a = placed[i]!
         const b = placed[j]!
-        if (b.at + effectiveLife(b, lifeScale) <= a.at) continue
+        if (b.at + b.life <= a.at) continue
         const d = Math.hypot(a.x - b.x, a.y - b.y)
         if (d < extentRadius(a.kind, a.size) + extentRadius(b.kind, b.size) + gap - 0.5) bad.push([j, i])
       }
@@ -171,14 +162,12 @@ describe('placeSpawns', () => {
     }
   })
 
-  it('同時在場上的東西不會互相重疊（含放慢後拉長的時間）', () => {
+  it('同時在場上的東西不會互相重疊', () => {
     for (const seed of SEEDS) {
       for (const stage of [1, 3, 6, 9]) {
-        for (const lifeScale of [1, 1.5625]) {
-          const wave = waveFor(seed, stage)
-          const placed = placeSpawns(wave, PHONE, createRng(seed).fork('place'), { lifeScale })
-          expect(overlaps(placed, lifeScale, 12)).toEqual([])
-        }
+        const wave = waveFor(seed, stage)
+        const placed = placeSpawns(wave, PHONE, createRng(seed).fork('place'))
+        expect(overlaps(placed, 12)).toEqual([])
       }
     }
   })
@@ -216,11 +205,7 @@ describe('visualRadius / hitRadius', () => {
     }
   })
 
-  it('「大範圍」每層讓目標判定半徑多 25%，炸彈不受影響', () => {
-    const base = hitRadius('target', 40)
-    expect(hitRadius('target', 40, 1)).toBeCloseTo(base * 1.25)
-    expect(hitRadius('target', 40, 2)).toBeCloseTo(base * 1.5)
-    expect(hitRadius('bomb', 28, 2)).toBe(hitRadius('bomb', 28, 0))
+  it('炸彈的判定比畫出來的小一點', () => {
     expect(hitRadius('bomb', 28)).toBeLessThan(28)
   })
 })
@@ -245,21 +230,6 @@ describe('pickNearest', () => {
     expect(pickNearest(items, 10, 10)).toBeNull()
     expect(pickNearest(items, 300, 323)).toBeNull()
     expect(pickNearest([], 0, 0)).toBeNull()
-  })
-})
-
-describe('chainVictims', () => {
-  const origin = { id: 1, x: 100, y: 100, r: 30, kind: 'target' as const }
-
-  it('附近的目標一起消掉，炸彈和遠的目標不算', () => {
-    const items = [
-      origin,
-      { id: 2, x: 100 + 30 + CHAIN_REACH + 25, y: 100, r: 25, kind: 'target' as const },
-      { id: 3, x: 100, y: 100 + 30 + CHAIN_REACH + 20 + 1, r: 20, kind: 'gold' as const },
-      { id: 4, x: 160, y: 100, r: 28, kind: 'bomb' as const },
-      { id: 5, x: 400, y: 400, r: 40, kind: 'target' as const },
-    ]
-    expect(chainVictims(origin, items).map((i) => i.id)).toEqual([2])
   })
 })
 

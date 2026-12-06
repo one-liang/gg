@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 遊戲頁：串起 Run、遊戲元件、說明、倒數、暫停、過關選卡與結算。
+// 遊戲頁：串起 Run、遊戲元件、說明、倒數、暫停、過關與結算。
 import { useDocumentVisibility } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { computed, defineAsyncComponent, onUnmounted, ref, shallowRef, watch } from 'vue'
@@ -7,11 +7,9 @@ import { RouterLink, useRoute } from 'vue-router'
 import GameCover from '../components/GameCover.vue'
 import HeartMeter from '../components/HeartMeter.vue'
 import Icon from '../components/Icon.vue'
-import PerkDraft from '../components/PerkDraft.vue'
 import ResultPanel from '../components/ResultPanel.vue'
-import { perkIcon } from '../components/perkIcons'
 import { useGsap } from '../composables/useGsap'
-import { createGameHost, type GameHandle, type GameHost, type PerkDefinition } from '../core/game'
+import { createGameHost, type GameHandle, type GameHost } from '../core/game'
 import { getGame } from '../core/registry'
 import { normalizeSeedCode, randomSeedCode } from '../core/rng'
 import { Run, type RunEvent, type RunPhase, type RunSnapshot } from '../core/run'
@@ -20,7 +18,8 @@ import { useScoresStore } from '../stores/scores'
 import { getSound, useSettingsStore } from '../stores/settings'
 
 const COUNTDOWN_SECONDS = 3
-const CLEAR_PAUSE_MS = 900
+/** 過關後停多久才進下一關：讓「第 N 關過關」看得清楚，也喘一口氣。 */
+const CLEAR_PAUSE_MS = 1200
 
 const route = useRoute()
 const settings = useSettingsStore()
@@ -51,23 +50,6 @@ let countdownTimer: ReturnType<typeof setInterval> | null = null
 let clearTimer: ReturnType<typeof setTimeout> | null = null
 let quitBySelf = false
 
-const perkInfo = computed(() => new Map(game.value?.perks.map((p) => [p.id, p]) ?? []))
-const offers = computed<PerkDefinition[]>(() =>
-  (state.value?.offers ?? []).map((id) => perkInfo.value.get(id)).filter((p): p is PerkDefinition => !!p),
-)
-const stacks = computed<Record<string, number>>(() =>
-  Object.fromEntries((state.value?.active ?? []).map((a) => [a.id, a.stacks])),
-)
-const pickSummary = computed(() => {
-  const counts = new Map<string, number>()
-  for (const id of state.value?.picks ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
-  return [...counts].map(([id, count]) => ({
-    id,
-    count,
-    name: perkInfo.value.get(id)?.name ?? id,
-    icon: perkIcon(id),
-  }))
-})
 const best = computed(() => (game.value ? scores.best(game.value.id)?.score : undefined))
 const plays = computed(() => (game.value ? scores.plays(game.value.id) : 0))
 const phase = computed(() => state.value?.phase ?? 'idle')
@@ -79,7 +61,7 @@ function setupRun(useQuerySeed = true) {
   if (!g) return
   const fromQuery =
     useQuerySeed && typeof route.query.seed === 'string' ? normalizeSeedCode(route.query.seed) : null
-  run = new Run({ seed: fromQuery ?? randomSeedCode(), perks: g.perks })
+  run = new Run({ seed: fromQuery ?? randomSeedCode() })
   runId.value += 1
   startedStage = 0
   quitBySelf = false
@@ -99,10 +81,9 @@ function onEvent(snapshot: RunSnapshot, event: RunEvent, previous: RunPhase) {
   if (event.type === 'stage-clear') {
     sound.play('stageClear')
     clearTimer = setTimeout(() => {
-      if (run?.snapshot.phase === 'stage-clear') run.openDraft()
+      if (run?.snapshot.phase === 'stage-clear') run.nextStage()
     }, CLEAR_PAUSE_MS)
   }
-  if (event.type === 'perk') sound.play('perk')
   if (event.type === 'heart' && (event.delta ?? 0) < 0) sound.play('fail')
   if (event.type !== 'phase') return
   const now = snapshot.phase
@@ -146,10 +127,6 @@ function playAgain() {
 function clearCountdown() {
   if (countdownTimer) clearInterval(countdownTimer)
   countdownTimer = null
-}
-
-function pick(id: string) {
-  run?.pickPerk(id)
 }
 
 function finish() {
@@ -281,16 +258,6 @@ onUnmounted(teardownRun)
           <p class="pill">{{ t.skills[game.skill] }}</p>
           <p class="rule">{{ game.rule }}</p>
 
-          <div class="pool">
-            <h2>{{ t.play.perkPool }}</h2>
-            <ul>
-              <li v-for="p in game.perks" :key="p.id">
-                <Icon :name="perkIcon(p.id)" :size="16" />
-                {{ p.name }}
-              </li>
-            </ul>
-          </div>
-
           <p class="record">
             <span>{{ t.play.yourBest }}</span>
             <span v-if="best !== undefined" class="num">{{ best }}</span>
@@ -316,6 +283,7 @@ onUnmounted(teardownRun)
         <div v-if="phase === 'stage-clear'" class="overlay clear" aria-live="polite">
           <span class="clear-badge"><Icon name="trophy" :size="28" /></span>
           <p class="clear-text">{{ t.play.stageCleared(state.stage) }}</p>
+          <p class="clear-next">{{ t.play.nextStage(state.stage + 1) }}</p>
         </div>
 
         <div v-if="phase === 'paused'" class="overlay paused" role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -329,16 +297,6 @@ onUnmounted(teardownRun)
             <p class="hint">{{ t.play.quitHint }}</p>
           </div>
         </div>
-
-        <PerkDraft
-          v-if="phase === 'drafting'"
-          :key="state.stage"
-          :stage="state.stage"
-          :offers="offers"
-          :stacks="stacks"
-          :reduced-motion="settings.reducedMotion"
-          @pick="pick"
-        />
       </div>
 
       <ResultPanel
@@ -350,7 +308,6 @@ onUnmounted(teardownRun)
         :stage="state.stage"
         :elapsed-ms="state.elapsedMs"
         :seed="state.seed"
-        :picks="pickSummary"
         :share-message="shareMessage"
         :reduced-motion="settings.reducedMotion"
         @again="playAgain"
@@ -508,44 +465,6 @@ onUnmounted(teardownRun)
   color: var(--ink-2);
 }
 
-.pool {
-  width: 100%;
-  max-width: 34em;
-  padding: var(--sp-12) var(--sp-16);
-  border-radius: var(--r-16);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-
-.pool h2 {
-  font-size: var(--fs-13);
-  font-weight: 700;
-  color: var(--ink-3);
-  margin-bottom: var(--sp-8);
-}
-
-.pool ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pool li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--g-soft);
-  color: var(--g-strong);
-  font-size: var(--fs-13);
-  font-weight: 700;
-}
-
 .record {
   display: flex;
   gap: var(--sp-8);
@@ -625,6 +544,13 @@ onUnmounted(teardownRun)
 .clear-text {
   font-size: var(--fs-24);
   font-weight: 900;
+}
+
+.clear-next {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--g-strong);
+  text-align: center;
 }
 
 .paused {

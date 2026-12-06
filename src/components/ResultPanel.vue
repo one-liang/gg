@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// 結算：分數跳上來、新紀錄蓋章、這局拿到的卡、本局編號、再來一局／分享／換一款。
+// 結算：分數跳上來、新紀錄蓋章、到達關卡與用時、本局編號、再來一局／分享／換一款。
 import { gsap } from 'gsap'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useGsap } from '../composables/useGsap'
 import { t } from '../i18n/zh-Hant'
 import Icon from './Icon.vue'
-import type { IconName } from './icons'
 
 const props = defineProps<{
   gameName: string
@@ -16,7 +15,6 @@ const props = defineProps<{
   stage: number
   elapsedMs: number
   seed: string
-  picks: { id: string; name: string; icon: IconName; count: number }[]
   shareMessage: string
   reducedMotion?: boolean
 }>()
@@ -46,7 +44,7 @@ onMounted(() => {
         ease: 'expo.out',
         onUpdate: () => void (shown.value = Math.round(counter.v)),
       }, '<0.1')
-      .from(el.querySelectorAll('.stat, .picks, .seed, .actions'), { y: 10, opacity: 0, duration: 0.4, ease: 'expo.out', stagger: 0.05 }, '<0.15')
+      .from(el.querySelectorAll('.stat, .seed, .actions'), { y: 10, opacity: 0, duration: 0.4, ease: 'expo.out', stagger: 0.05 }, '<0.15')
     const stamp = el.querySelector('.stamp')
     if (stamp) tl.from(stamp, { scale: 2.2, rotation: -24, opacity: 0, duration: 0.5, ease: 'back.out(2.5)' }, '-=0.3')
   })
@@ -79,18 +77,6 @@ onMounted(() => {
           <dd class="num">{{ duration }}</dd>
         </div>
       </dl>
-
-      <div class="picks">
-        <h3>{{ t.play.picksTitle }}</h3>
-        <ul v-if="picks.length">
-          <li v-for="p in picks" :key="p.id">
-            <Icon :name="p.icon" :size="16" />
-            <span>{{ p.name }}</span>
-            <span v-if="p.count > 1" class="num">×{{ p.count }}</span>
-          </li>
-        </ul>
-        <p v-else class="none">{{ t.play.noPicks }}</p>
-      </div>
 
       <p class="seed">
         {{ t.play.seed }} <span class="num">{{ seed }}</span>
@@ -208,44 +194,6 @@ dd {
   margin: 0;
   font-size: var(--fs-17);
   font-weight: 700;
-}
-
-.picks {
-  margin-top: var(--sp-16);
-}
-
-.picks h3 {
-  font-size: var(--fs-13);
-  font-weight: 700;
-  color: var(--ink-3);
-  margin-bottom: var(--sp-8);
-}
-
-.picks ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.picks li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--r-pill);
-  background: var(--g-soft);
-  color: var(--g-strong);
-  font-size: var(--fs-13);
-  font-weight: 700;
-}
-
-.none {
-  font-size: var(--fs-13);
-  color: var(--ink-4);
 }
 
 .seed {

@@ -4,7 +4,7 @@
  */
 import type { Component } from 'vue'
 import { zhHant, type GameCopy } from '../i18n/zh-Hant'
-import type { GameMeta, GameModule, PerkDefinition, SkillId } from './game'
+import type { GameMeta, GameModule, SkillId } from './game'
 import { stackMeta } from '../games/stack/meta'
 import { eyeMeta } from '../games/eye/meta'
 import { cardsMeta } from '../games/cards/meta'
@@ -14,20 +14,14 @@ import { tapMeta } from '../games/tap/meta'
 
 type Loader = () => Promise<Component | { default: Component }>
 
-function defineGame<P extends string>(meta: GameMeta<P>, load: Loader): GameModule<P> {
+function defineGame(meta: GameMeta, load: Loader): GameModule {
   const copy: GameCopy = zhHant.games[meta.id]
-  const perks: PerkDefinition<P>[] = meta.perks.map((spec) => {
-    const text = copy.perks[spec.id]
-    if (!text) throw new Error(`遊戲 ${meta.id} 的強化卡 ${spec.id} 缺少文字`)
-    return { ...spec, name: text.name, description: text.description }
-  })
   return {
     id: meta.id,
     name: copy.name,
     skill: meta.skill,
     rulesVersion: meta.rulesVersion,
     rule: copy.rule,
-    perks,
     load,
   }
 }

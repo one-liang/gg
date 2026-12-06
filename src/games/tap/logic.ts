@@ -35,12 +35,8 @@ export const BOMB_PAD = 10
 export const MIN_HIT_RADIUS = 22
 /** 目標判定比畫出來的半徑多寬（px）。 */
 export const HIT_SLACK = 6
-/** 每層「大範圍」讓目標判定半徑多 25%。 */
-export const BIG_HIT_STEP = 0.25
 /** 炸彈的判定比畫出來的小一點，擦邊不算點到。 */
 export const BOMB_HIT_FACTOR = 0.85
-/** 「連鎖」：和被點中的目標邊緣相距這麼近（px）的目標一起消掉。 */
-export const CHAIN_REACH = 90
 /** 點得越早，速度加分越多，最多這麼多分。 */
 export const SPEED_BONUS = 10
 export const BASE_POINTS = 10
@@ -185,14 +181,9 @@ export function buildWave(rng: Rng, stage: number): Spawn[] {
   return spawns
 }
 
-/** 實際存活秒數：「放慢」只拉長目標，不拉長炸彈。 */
-export function effectiveLife(spawn: Pick<Spawn, 'kind' | 'life'>, lifeScale = 1): number {
-  return spawn.kind === 'bomb' ? spawn.life : spawn.life * lifeScale
-}
-
 /** 整波從開局到最後一個東西消失的秒數。 */
-export function waveDuration(spawns: readonly Spawn[], lifeScale = 1): number {
-  return spawns.reduce((max, s) => Math.max(max, s.at + effectiveLife(s, lifeScale)), 0)
+export function waveDuration(spawns: readonly Spawn[]): number {
+  return spawns.reduce((max, s) => Math.max(max, s.at + s.life), 0)
 }
 
 // ── 位置 ─────────────────────────────────────────────
@@ -209,8 +200,6 @@ export interface Placed extends Spawn {
 }
 
 export interface PlaceOptions {
-  /** 「放慢」的倍率；拉長目標存活時間，排位置時也要算進去。 */
-  lifeScale?: number
   /** 同時在場上的東西之間至少留多少空隙（px）。 */
   gap?: number
   /** 離場地邊緣至少多遠（px）。 */
@@ -236,7 +225,6 @@ export function placeSpawns(
   rng: Rng,
   options: PlaceOptions = {},
 ): Placed[] {
-  const lifeScale = options.lifeScale ?? 1
   const gap = options.gap ?? 12
   const margin = options.margin ?? 6
   const linger = options.linger ?? 0.35
@@ -245,7 +233,7 @@ export function placeSpawns(
 
   for (const s of spawns) {
     const r = extentRadius(s.kind, s.size)
-    const live = out.filter((p) => p.at + effectiveLife(p, lifeScale) + linger > s.at)
+    const live = out.filter((p) => p.at + p.life + linger > s.at)
     const loX = r + margin
     const hiX = field.w - r - margin
     const loY = r + margin
@@ -281,10 +269,10 @@ export function visualRadius(kind: SpawnKind, size: number, progress: number): n
   return (size / 2) * (1 - SHRINK * clamp01(progress))
 }
 
-/** 判定半徑：目標比畫的寬一點、不小於 22px，再乘上「大範圍」；炸彈比畫的窄一點。 */
-export function hitRadius(kind: SpawnKind, visualR: number, bigHitStacks = 0): number {
+/** 判定半徑：目標比畫的寬一點、不小於 22px；炸彈比畫的窄一點。 */
+export function hitRadius(kind: SpawnKind, visualR: number): number {
   if (kind === 'bomb') return visualR * BOMB_HIT_FACTOR
-  return Math.max(MIN_HIT_RADIUS, visualR + HIT_SLACK) * (1 + BIG_HIT_STEP * Math.max(0, bigHitStacks))
+  return Math.max(MIN_HIT_RADIUS, visualR + HIT_SLACK)
 }
 
 export interface Hittable {
@@ -307,25 +295,6 @@ export function pickNearest<T extends Hittable>(items: readonly T[], x: number, 
     }
   }
   return best
-}
-
-export interface Round {
-  id: number
-  x: number
-  y: number
-  /** 畫出來的半徑。 */
-  r: number
-  kind: SpawnKind
-}
-
-/** 「連鎖」會一起消掉的目標：邊緣和起點相距 reach 以內，不含炸彈、不含起點自己，也不會再往外傳。 */
-export function chainVictims<T extends Round>(origin: Round, items: readonly T[], reach = CHAIN_REACH): T[] {
-  return items.filter(
-    (item) =>
-      item.id !== origin.id &&
-      item.kind !== 'bomb' &&
-      Math.hypot(item.x - origin.x, item.y - origin.y) - origin.r - item.r <= reach,
-  )
 }
 
 /**

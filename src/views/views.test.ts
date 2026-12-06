@@ -71,7 +71,7 @@ describe('接線', () => {
     expect(visible.map((s) => s.find('.card-name').text())).toEqual(['翻牌配對'])
   })
 
-  it('遊戲頁：開始 → 倒數 → 玩 → 過關選卡 → 扣光心結束並存分數', async () => {
+  it('遊戲頁：開始 → 倒數 → 玩 → 過關進下一關 → 扣光心結束並存分數', async () => {
     // 只假造計時器，不假造時鐘：Vue 會忽略時間戳早於監聽器掛上的事件
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
     const { wrapper } = await mountAt('/play/stack?seed=4F2A-91C0')
@@ -93,11 +93,11 @@ describe('接線', () => {
 
     await byText('過關').trigger('click')
     expect(wrapper.text()).toContain('第 1 關過關')
-    // 過關後稍停一下自動打開選卡
-    await vi.waitFor(() => expect(wrapper.findAll('button.perk')).toHaveLength(3), { timeout: 2000 })
-    await wrapper.findAll('button.perk')[0]!.trigger('click')
-    await flushPromises()
-    expect(wrapper.find('.stage').text()).toBe('第 2 關')
+    expect(wrapper.text()).toContain('進第 2 關')
+    // 過關後稍停一下自動進下一關，不用選任何東西
+    await vi.waitFor(() => expect(wrapper.find('.stage').text()).toBe('第 2 關'), { timeout: 2500 })
+    expect(wrapper.text()).not.toContain('第 1 關過關')
+    await vi.waitFor(() => expect(wrapper.text()).toContain('第 2 關・進行中'))
 
     for (let i = 0; i < 3; i++) await byText('扣一顆心').trigger('click')
     await flushPromises()
