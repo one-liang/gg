@@ -47,15 +47,12 @@
   --sp-32: 32px;
   --sp-48: 48px;
 
-  /* 圓角與陰影 */
+  /* 圓角（介面不用陰影：分層靠底色與細框線） */
   --r-8: 8px;
   --r-12: 12px;
   --r-16: 16px;
   --r-24: 24px;
   --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -12px rgb(15 23 42 / 0.28);
-  --shadow-2: 0 2px 6px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.4);
-  --shadow-3: 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5);
 
   /* 動態 */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -197,7 +194,6 @@ a {
 .btn-primary {
   background: var(--g-strong, var(--brand));
   color: #ffffff;
-  box-shadow: 0 10px 24px -12px var(--g-strong, var(--brand));
 }
 
 .btn-primary:hover {

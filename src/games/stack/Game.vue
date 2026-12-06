@@ -496,8 +496,7 @@ defineExpose<GameHandle>({
   border-radius: 4px;
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.45),
-    inset 0 -2px 0 rgb(0 0 0 / 0.12),
-    0 6px 14px -6px rgb(15 23 42 / 0.35);
+    inset 0 -2px 0 rgb(0 0 0 / 0.12);
 }
 
 .floater {

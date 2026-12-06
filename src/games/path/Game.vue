@@ -879,7 +879,7 @@ defineExpose<GameHandle>({
 .tray {
   border-radius: var(--r-16);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
 .grid {
@@ -987,7 +987,6 @@ defineExpose<GameHandle>({
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: var(--shadow-2);
   pointer-events: none;
 }
 

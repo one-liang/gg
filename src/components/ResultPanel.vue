@@ -142,7 +142,6 @@ onMounted(() => {
   padding: var(--sp-24) var(--sp-20) calc(env(safe-area-inset-bottom) + var(--sp-20));
   border-radius: var(--r-24) var(--r-24) 0 0;
   background: var(--surface);
-  box-shadow: var(--shadow-3);
   text-align: center;
 }
 
@@ -183,7 +182,6 @@ h2 {
   font-size: var(--fs-13);
   font-weight: 900;
   transform: rotate(8deg);
-  box-shadow: 0 6px 14px -6px var(--g-strong);
 }
 
 .stats {

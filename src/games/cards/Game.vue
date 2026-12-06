@@ -683,7 +683,7 @@ defineExpose<GameHandle>({
   padding: 0 var(--sp-12);
   border-radius: var(--r-pill);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line);
   font-size: var(--fs-13);
   font-weight: 700;
   line-height: 1;
@@ -806,9 +806,7 @@ defineExpose<GameHandle>({
 .front {
   --face: #ffffff;
   background: var(--face);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.08),
-    0 8px 18px -10px rgb(15 23 42 / 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
 .sym {
@@ -841,9 +839,7 @@ defineExpose<GameHandle>({
 }
 
 .card.wrong .front {
-  box-shadow:
-    0 0 0 3px var(--danger),
-    0 8px 18px -10px rgb(15 23 42 / 0.35);
+  box-shadow: inset 0 0 0 3px var(--danger);
 }
 
 /* 配好的牌：淡下來、打勾，留在原位 */
@@ -867,9 +863,6 @@ defineExpose<GameHandle>({
   background:
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 14px),
     var(--g-strong);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.1),
-    0 8px 18px -10px rgb(15 23 42 / 0.45);
   transition:
     transform var(--dur-1) var(--ease-out),
     filter var(--dur-1) var(--ease-out);
@@ -915,7 +908,7 @@ defineExpose<GameHandle>({
   padding: 3px 10px;
   border-radius: var(--r-pill);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
   font-size: var(--fs-17);
   font-weight: 700;
   line-height: 1.2;

@@ -567,34 +567,29 @@
     },
     "shadows": [
       {
-        "name": "shadow-1",
-        "value": "0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -12px rgb(15 23 42 / 0.28)",
-        "purpose": "靜止的遊戲卡、說明頁封面、火眼金睛盤面。"
-      },
-      {
-        "name": "shadow-2",
-        "value": "0 2px 6px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.4)",
-        "purpose": "遊戲卡懸停（同時上移 3px）、桌機的遊戲欄位。"
-      },
-      {
-        "name": "shadow-3",
-        "value": "0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)",
-        "purpose": "浮在 scrim 上的層：暫停卡、結算面板、強化卡兩面。"
-      },
-      {
-        "name": "glow-strong",
-        "value": "0 10px 24px -12px var(--g-strong, var(--brand))",
-        "purpose": "彩色實心元素下的同色光暈：主按鈕；過關徽章與新紀錄章用同樣做法（0 12px 28px -12px／0 6px 14px -6px）。"
-      },
-      {
         "name": "hairline-inset",
         "value": "inset 0 0 0 1.5px var(--line)",
-        "purpose": "安靜容器的內框線：玩法說明、強化卡池、最近玩過；次要按鈕改用 --line-strong。"
+        "purpose": "安靜的白色容器：玩法說明、強化卡池、最近玩過、火眼金睛盤面、一氣呵成托盤、神機妙算題目卡、翻牌配對計分膠囊。"
       },
       {
-        "name": "perk-select-ring",
-        "value": "0 0 0 3px var(--g), var(--shadow-3)",
-        "purpose": "可以選的強化卡在懸停時外圈加一道遊戲色。"
+        "name": "hairline-strong",
+        "value": "inset 0 0 0 1.5px var(--line-strong)",
+        "purpose": "能點的白色元素與疊在白底上的白色小物件：次要按鈕與對錯鈕（懸停加深到 --ink-4）、翻牌配對牌面、飄字膠囊、火眼金睛錯誤標記。"
+      },
+      {
+        "name": "card-line",
+        "value": "inset 0 0 0 1.5px rgb(15 23 42 / 0.08)",
+        "purpose": "首頁遊戲卡的框線，畫在 ::after 上疊住封面；懸停加深到 0.2。桌機遊戲欄位用同色的 1.5px border。"
+      },
+      {
+        "name": "state-ring",
+        "value": "inset 0 0 0 2px–3px var(--success | --danger | #7dd3fc)",
+        "purpose": "答對、答錯、超時、冰凍的題目卡與對錯鈕，以及翻錯的牌。"
+      },
+      {
+        "name": "select-ring",
+        "value": "0 0 0 3px var(--g)",
+        "purpose": "可以選的強化卡懸停時外圈加一道遊戲色。"
       },
       {
         "name": "scrim",
@@ -626,7 +621,7 @@
       {
         "name": "dur-2",
         "value": "280ms",
-        "purpose": "顏色、陰影、懸停轉場。"
+        "purpose": "顏色、框線、懸停轉場。"
       },
       {
         "name": "dur-3",
@@ -681,9 +676,9 @@
       "name": "Primary Button（開始鈕）",
       "kind": "button",
       "refersTo": "button-primary-start",
-      "description": "主按鈕底色是 var(--g-strong, var(--brand))：在 [data-game] 裡自動換成那款遊戲的 strong 色，遊戲外才是對決紫；下方墊同色光暈。這裡是說明頁的開始鈕尺寸（56px 高），示範用疊高塔的顏色。",
+      "description": "主按鈕底色是 var(--g-strong, var(--brand))：在 [data-game] 裡自動換成那款遊戲的 strong 色，遊戲外才是對決紫；不墊光暈，整個介面是平的。這裡是說明頁的開始鈕尺寸（56px 高），示範用疊高塔的顏色。",
       "html": "<div class=\"ds-game\"><button type=\"button\" class=\"ds-btn ds-btn-primary ds-btn-start\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 5.5v13l10.5-6.5z\"/></svg>開始這一局</button></div>",
-      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; box-shadow: 0 10px 24px -12px var(--g-strong, var(--brand, #6d28d9)); } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-start { width: min(100%, 340px); min-height: 56px; font-size: 1.25rem; }"
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-start { width: min(100%, 340px); min-height: 56px; font-size: 1.25rem; }"
     },
     {
       "name": "Secondary Button",
@@ -721,17 +716,17 @@
       "name": "Game Card",
       "kind": "card",
       "refersTo": "game-card",
-      "description": "遊戲牆上的一張卡：4:3 自繪封面滿版、名稱、能力名與最佳分數。懸停上移並換第二階陰影，封面在卡內放大。",
+      "description": "遊戲牆上的一張卡：4:3 自繪封面滿版、名稱、能力名與最佳分數。用疊在封面上的墨色框線分邊，懸停上移、框線加深，封面在卡內放大。",
       "html": "<a href=\"#\" class=\"ds-game ds-card\" aria-label=\"疊高塔，時機，最佳 90\"><span class=\"ds-card-cover\"><svg viewBox=\"0 0 200 150\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><rect width=\"200\" height=\"150\" fill=\"var(--g-soft)\"/><rect x=\"62\" y=\"122\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"62\" y=\"108\" width=\"76\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"66\" y=\"94\" width=\"70\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"66\" y=\"80\" width=\"64\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"70\" y=\"66\" width=\"60\" height=\"12\" rx=\"2.5\" fill=\"var(--g-strong)\"/><rect x=\"72\" y=\"52\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"var(--g)\"/><rect x=\"96\" y=\"26\" width=\"54\" height=\"12\" rx=\"2.5\" fill=\"#ffffff\" stroke=\"var(--g-strong)\" stroke-width=\"2.5\"/><path d=\"M156 32h18M160 26h10M160 38h10\" stroke=\"var(--g)\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\"0.6\"/><rect x=\"130\" y=\"60\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--g)\" transform=\"rotate(28 138 65)\" opacity=\"0.75\"/></svg></span><span class=\"ds-card-body\"><span class=\"ds-card-name\">疊高塔</span><span class=\"ds-card-meta\"><span class=\"ds-card-skill\">時機</span><span class=\"ds-card-best\"><span>最佳</span><span class=\"ds-num\">90</span></span></span></span></a>",
-      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-card { display: flex; flex-direction: column; width: 200px; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-decoration: none; overflow: hidden; box-shadow: var(--shadow-1, 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -12px rgb(15 23 42 / 0.28)); transition: transform var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2, 0 2px 6px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.4)); } .ds-card:active { transform: scale(0.98); } .ds-card:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-card-cover { display: block; aspect-ratio: 4 / 3; overflow: hidden; } .ds-card-cover svg { display: block; width: 100%; height: 100%; transition: transform var(--dur-3, 450ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover .ds-card-cover svg { transform: scale(1.05); } .ds-card-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 12px; } .ds-card-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.35; } .ds-card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8125rem; color: var(--ink-3, #475569); } .ds-card-skill { color: var(--g-strong); font-weight: 700; } .ds-card-best { display: inline-flex; align-items: baseline; gap: 4px; } .ds-card-best .ds-num { font-size: 0.9375rem; font-weight: 600; color: var(--ink, #0f172a); }"
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-card { position: relative; display: flex; flex-direction: column; width: 200px; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-decoration: none; overflow: hidden; transition: transform var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.08); pointer-events: none; transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover { transform: translateY(-3px); } .ds-card:hover::after { box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.2); } .ds-card:active { transform: scale(0.98); } .ds-card:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-card-cover { display: block; aspect-ratio: 4 / 3; overflow: hidden; } .ds-card-cover svg { display: block; width: 100%; height: 100%; transition: transform var(--dur-3, 450ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-card:hover .ds-card-cover svg { transform: scale(1.05); } .ds-card-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 12px; } .ds-card-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.35; } .ds-card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8125rem; color: var(--ink-3, #475569); } .ds-card-skill { color: var(--g-strong); font-weight: 700; } .ds-card-best { display: inline-flex; align-items: baseline; gap: 4px; } .ds-card-best .ds-num { font-size: 0.9375rem; font-weight: 600; color: var(--ink, #0f172a); }"
     },
     {
       "name": "Perk Card（正面與背面）",
       "kind": "custom",
       "refersTo": "perk-card",
-      "description": "招牌元件：強化卡正面上半是遊戲色斜紋圖框加白色圓徽章，下半是牌名與效果；背面是 strong 色斜紋加 Rubik「PK」。懸停時外圈加一道遊戲色。",
+      "description": "招牌元件：強化卡正面上半是遊戲色斜紋圖框加白色圓徽章，下半是牌名與效果；背面是 strong 色斜紋加 Rubik「PK」。懸停時外圈加一道遊戲色。實際放在深色 scrim 上，所以這裡也墊一層同色的底；牌本身不加陰影。",
       "html": "<div class=\"ds-game ds-perk-pair\"><button type=\"button\" class=\"ds-perk\" aria-label=\"保險：下一次完全沒疊到時不扣心，重放這一塊。\"><span class=\"ds-perk-front\"><span class=\"ds-perk-art\"><span class=\"ds-perk-badge\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 5 6v5.5c0 4.3 3 7.4 7 9 4-1.6 7-4.7 7-9V6z\"/></svg></span></span><span class=\"ds-perk-copy\"><span class=\"ds-perk-name\">保險</span><span class=\"ds-perk-desc\">下一次完全沒疊到時不扣心，重放這一塊。</span></span></span></button><span class=\"ds-perk-back\" aria-hidden=\"true\"><span>PK</span></span></div>",
-      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-perk-pair { display: flex; gap: 12px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-perk, .ds-perk-back { position: relative; width: 140px; aspect-ratio: 5 / 8; border-radius: 16px; } .ds-perk { padding: 0; border: 0; background: none; cursor: pointer; } .ds-perk:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-perk-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); text-align: center; box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-perk:hover .ds-perk-front { box-shadow: 0 0 0 3px var(--g), var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); } .ds-perk-art { display: grid; place-items: center; width: 100%; padding: 12px 0; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 14px), var(--g); } .ds-perk-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface, #ffffff); color: var(--g-strong); box-shadow: 0 4px 10px -4px rgb(15 23 42 / 0.35); } .ds-perk-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; } .ds-perk-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.3; } .ds-perk-desc { font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2, #334155); } .ds-perk-back { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 14px), var(--g-strong); box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); } .ds-perk-back span { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.9); }"
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-perk-pair { display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: rgb(15 23 42 / 0.7); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); } .ds-perk, .ds-perk-back { position: relative; width: 140px; aspect-ratio: 5 / 8; border-radius: 16px; } .ds-perk { padding: 0; border: 0; background: none; cursor: pointer; } .ds-perk:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-perk-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 16px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); text-align: center; transition: box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-perk:hover .ds-perk-front { box-shadow: 0 0 0 3px var(--g); } .ds-perk-art { display: grid; place-items: center; width: 100%; padding: 12px 0; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 14px), var(--g); } .ds-perk-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface, #ffffff); color: var(--g-strong); } .ds-perk-copy { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; } .ds-perk-name { font-size: 1.0625rem; font-weight: 900; line-height: 1.3; } .ds-perk-desc { font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2, #334155); } .ds-perk-back { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 14px), var(--g-strong); } .ds-perk-back span { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.9); }"
     },
     {
       "name": "HUD（心與分數）",
@@ -747,7 +742,7 @@
       "refersTo": "result-sheet",
       "description": "結算面板的上半：遊戲名、Rubik 大分數、斜放的「新紀錄」章、三格統計與「再來一局」主按鈕。",
       "html": "<section class=\"ds-game ds-result\" aria-labelledby=\"ds-result-title\"><h2 id=\"ds-result-title\" class=\"ds-result-title\">這局結束</h2><p class=\"ds-result-game\">疊高塔</p><div class=\"ds-result-row\"><p class=\"ds-result-score ds-num\">325</p><span class=\"ds-stamp\">新紀錄</span></div><dl class=\"ds-stats\"><div class=\"ds-stat\"><dt>到達</dt><dd>第 4 關</dd></div><div class=\"ds-stat\"><dt>你的最佳</dt><dd class=\"ds-num\">325</dd></div><div class=\"ds-stat\"><dt>用時</dt><dd class=\"ds-num\">2:14</dd></div></dl><button type=\"button\" class=\"ds-btn ds-btn-primary ds-again\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/></svg>再來一局</button></section>",
-      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; box-shadow: 0 10px 24px -12px var(--g-strong, var(--brand, #6d28d9)); } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-result { width: 360px; padding: 24px 20px 20px; border-radius: 24px; background: var(--surface, #ffffff); box-shadow: var(--shadow-3, 0 4px 12px rgb(15 23 42 / 0.12), 0 32px 64px -24px rgb(15 23 42 / 0.5)); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-align: center; } .ds-result-title { margin: 0; font-size: 1.25rem; font-weight: 900; line-height: 1.25; } .ds-result-game { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--g-strong); } .ds-result-row { position: relative; display: flex; justify-content: center; align-items: center; margin: 8px 0 16px; } .ds-result-score { margin: 0; font-size: 4rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; } .ds-stamp { position: absolute; top: 0; right: 24px; padding: 4px 10px; border-radius: 8px; background: var(--g-strong); color: #ffffff; font-size: 0.8125rem; font-weight: 900; transform: rotate(8deg); box-shadow: 0 6px 14px -6px var(--g-strong); } .ds-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 20px; border-block: 1px solid var(--line, #e2e8f0); } .ds-stat { padding: 12px 4px; } .ds-stat + .ds-stat { border-left: 1px solid var(--line, #e2e8f0); } .ds-stat dt { font-size: 0.75rem; color: var(--ink-3, #475569); } .ds-stat dd { margin: 0; font-size: 1.0625rem; font-weight: 700; } .ds-again { width: 100%; }"
+      "css": ".ds-game { --g: #e5484d; --g-strong: #ce2c31; --g-soft: #feebec; } .ds-num { font-family: var(--font-num, 'Rubik Variable', 'Noto Sans TC Variable', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); font-size: 1.0625rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform var(--dur-1, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--dur-2, 280ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--brand, #6d28d9); outline-offset: 3px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-primary { background: var(--g-strong, var(--brand, #6d28d9)); color: #ffffff; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-result { width: 360px; padding: 24px 20px 20px; border-radius: 24px; background: var(--surface, #ffffff); color: var(--ink, #0f172a); font-family: var(--font-sans, 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif); text-align: center; } .ds-result-title { margin: 0; font-size: 1.25rem; font-weight: 900; line-height: 1.25; } .ds-result-game { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--g-strong); } .ds-result-row { position: relative; display: flex; justify-content: center; align-items: center; margin: 8px 0 16px; } .ds-result-score { margin: 0; font-size: 4rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; } .ds-stamp { position: absolute; top: 0; right: 24px; padding: 4px 10px; border-radius: 8px; background: var(--g-strong); color: #ffffff; font-size: 0.8125rem; font-weight: 900; transform: rotate(8deg); } .ds-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 20px; border-block: 1px solid var(--line, #e2e8f0); } .ds-stat { padding: 12px 4px; } .ds-stat + .ds-stat { border-left: 1px solid var(--line, #e2e8f0); } .ds-stat dt { font-size: 0.75rem; color: var(--ink-3, #475569); } .ds-stat dd { margin: 0; font-size: 1.0625rem; font-weight: 700; } .ds-again { width: 100%; }"
     },
     {
       "name": "Home Top Bar",
@@ -760,12 +755,12 @@
   ],
   "narrative": {
     "northStar": "擦得發亮的遊戲牆",
-    "overview": "PKGG 照小遊戲網站的標準做法：打開就是遊戲牆，點封面就開局。不加主題包裝，也不玩刻意的怪招，而是把慣例做到精品水準：牆面、分類、點了馬上玩的流程對標 Poki；字體、留白、結算與分享的收尾對標 NYT Games。整個系統是一面微藍紙白的牆，上面掛著六張各自帶色的遊戲卡；平台本身退到後面，讓每款遊戲的顏色和畫面當主角。\n\n密度以「手機一屏看完」為準：390 寬的手機上兩欄六張封面全部進第一屏，桌機三欄、最寬 1080px。遊戲頁是一條最寬 560px 的直式欄位，桌機時整頁鋪上那款遊戲的淺色，欄位像一台浮起來的掌機。圓角大方（卡片 16px、大面板 24px、控制項一律膠囊形），陰影柔和、分兩層、用偏冷的墨藍色，不用純黑。\n\n動畫是回饋，不是裝飾：大面積的進場用 expo.out 快速落定，退場用 power2.in 乾脆收走，帶過衝的 back.out 只留給點擊、翻牌、蓋章、分數跳動這種「有事發生」的小物件。招牌時刻是過關後的強化卡三選一：發牌、翻面、選一張、其餘兩張翻回背面收走。確定拒絕的視覺：大標語加一排功能介紹的行銷式首頁、以通用圖示或圖庫圖充當遊戲封面、台語風格之類的主題包裝。",
+    "overview": "PKGG 照小遊戲網站的標準做法：打開就是遊戲牆，點封面就開局。不加主題包裝，也不玩刻意的怪招，而是把慣例做到精品水準：牆面、分類、點了馬上玩的流程對標 Poki；字體、留白、結算與分享的收尾對標 NYT Games。整個系統是一面微藍紙白的牆，上面掛著六張各自帶色的遊戲卡；平台本身退到後面，讓每款遊戲的顏色和畫面當主角。\n\n密度以「手機一屏看完」為準：390 寬的手機上兩欄六張封面全部進第一屏，桌機三欄、最寬 1080px。遊戲頁是一條最寬 560px 的直式欄位，桌機時整頁鋪上那款遊戲的淺色，欄位靠底色差從整片淺色裡跳出來。圓角大方（卡片 16px、大面板 24px、控制項一律膠囊形）；整個介面是平的，不用陰影，分層靠底色差與細框線。\n\n動畫是回饋，不是裝飾：大面積的進場用 expo.out 快速落定，退場用 power2.in 乾脆收走，帶過衝的 back.out 只留給點擊、翻牌、蓋章、分數跳動這種「有事發生」的小物件。招牌時刻是過關後的強化卡三選一：發牌、翻面、選一張、其餘兩張翻回背面收走。確定拒絕的視覺：大標語加一排功能介紹的行銷式首頁、以通用圖示或圖庫圖充當遊戲封面、台語風格之類的主題包裝。",
     "keyCharacteristics": [
       "微藍紙白底上的白色卡片；一款遊戲一組顏色（base／strong／soft），平台紫只管平台層。",
       "自繪 SVG 封面，畫的是那款遊戲裡真的會出現的東西。",
       "中文用 Noto Sans TC 粗體（名稱 900、標籤 700），數字一律 Rubik 等寬數字。",
-      "卡片 16px、大面板 24px、控制項膠囊形；三階柔和墨藍陰影加同色光暈。",
+      "卡片 16px、大面板 24px、控制項膠囊形；全平面不用陰影，白色元素靠 1.5px 內框線分邊。",
       "GSAP 動畫：expo.out 進場、power2.in 退場、back.out 只給小物件的彈跳。",
       "手機直拿、單手可玩：點擊範圍至少 44px，主要按鈕 52–56px。"
     ],
@@ -796,18 +791,18 @@
         "section": "layout"
       },
       {
-        "name": "The Three-Step Lift Rule",
-        "body": "介面陰影只有三階：靜止用 shadow-1、懸停與桌機遊戲欄位用 shadow-2、scrim 之上的對話層用 shadow-3。不另外發明陰影值。",
+        "name": "The Flat Surface Rule",
+        "body": "介面不用投影：`box-shadow` 只能畫沒有模糊、沒有位移的實線（內框線或外圈），也不用 `drop-shadow` 濾鏡或墊在按鈕下的光暈。分層靠底色差、框線與 scrim。遊戲棋盤裡的立體材質（疊高塔板子的上亮下暗內框）和眼明手快飄字的白色描邊，是畫法不是投影，不受這條限制。",
         "section": "elevation"
       },
       {
-        "name": "The Ink-Tinted Shadow Rule",
-        "body": "介面上的灰階陰影與 scrim 用夜墨藍調透明度；彩色實心元素的陰影用自己的 `--g-strong` 染色、負擴散。遊戲棋盤內的立體材質（例如疊高塔板子的上亮下暗內陰影）屬於遊戲本身，不受這條限制。",
+        "name": "The Ink-Tinted Line Rule",
+        "body": "要同時壓在彩色和白色上的框線（遊戲卡）與深色 scrim，用夜墨藍 rgb(15 23 42) 調透明度，不用純黑。",
         "section": "elevation"
       },
       {
         "name": "The Inset Hairline Rule",
-        "body": "安靜的白色容器用 1.5px 的內框線畫邊，不加陰影；只有分隔線（結算的三格統計）用 1px 實線。",
+        "body": "白色容器用 1.5px 的內框線畫邊，不用 border 屬性；只有分隔線（結算的三格統計）用 1px 實線。",
         "section": "elevation"
       },
       {
@@ -826,7 +821,7 @@
       "Do 把白字放在 `--g-strong` 或對決紫上；`--g-soft` 與白底上的彩色字用 `--g-strong`。",
       "Do 為每款遊戲自繪一張 200×150 的 SVG 封面，畫那款遊戲裡真的會出現的元素，只用它自己的三個顏色加白。",
       "Do 為所有獨立數字加上 `.num`（Rubik、等寬數字）。",
-      "Do 只用 shadow-1／2／3 三階陰影；彩色實心元素改墊同色、負擴散的光暈。",
+      "Do 保持全平面：白色元素用 1.5px 內框線分邊，彩色實心元素靠自己的顏色，狀態用 2–3px 的實線框。",
       "Do 大面積進場用 expo.out、退場用 power2.in；GSAP 動畫一律包在 `useGsap()` 的 context 裡，並寫好 `reducedMotion` 的不位移分支。",
       "Do 讓點擊範圍至少 44px，主要按鈕 52px，開始鈕 56px。",
       "Do 讓狀態不只靠顏色辨識：答錯用空心圈、對錯用勾與叉的形狀。"
@@ -837,7 +832,7 @@
       "Don't 用通用圖示、圖庫圖或 emoji 當遊戲封面或介面圖示；介面圖示一律來自 Icon.vue 的 24×24、2px 線條自繪 SVG。",
       "Don't 新增會過衝的 CSS cubic-bezier；彈性只交給 GSAP 的 back.out，而且只用在小物件的回饋。",
       "Don't 更動強化卡「發牌 → 翻面 → 收牌」的時序與緩動，那是平台的招牌時刻。",
-      "Don't 在介面陰影或 scrim 用純黑；一律用夜墨藍 rgb(15 23 42) 調透明度。",
+      "Don't 加任何投影：不用帶模糊或位移的 `box-shadow`、不用 `drop-shadow` 濾鏡，也不在按鈕下墊光暈；scrim 與框線用夜墨藍調透明度，不用純黑。",
       "Don't 加主題包裝或刻意的怪招（例如台語風格的主題）；照慣例做到精品水準就是這個系統的方向。"
     ]
   }

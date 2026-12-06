@@ -231,6 +231,7 @@ async function choose(id: SkillId | 'all') {
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: var(--r-16);
@@ -238,15 +239,26 @@ async function choose(id: SkillId | 'all') {
   color: var(--ink);
   text-decoration: none;
   overflow: hidden;
-  box-shadow: var(--shadow-1);
-  transition:
-    transform var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+/* 細框線疊在封面上面，白色卡身在淺底上才有邊；用墨色調透明度，壓在彩色封面上也自然 */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.08);
+  pointer-events: none;
+  transition: box-shadow var(--dur-2) var(--ease-out);
 }
 
 .card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-2);
+}
+
+.card:hover::after {
+  box-shadow: inset 0 0 0 1.5px rgb(15 23 42 / 0.2);
 }
 
 .card:active {

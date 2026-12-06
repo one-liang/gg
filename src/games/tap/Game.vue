@@ -927,15 +927,6 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
   will-change: transform, opacity;
 }
 
-.target .body,
-.gold .body {
-  filter: drop-shadow(0 6px 10px rgb(122 61 0 / 0.22));
-}
-
-.bomb .body {
-  filter: drop-shadow(0 6px 10px rgb(15 23 42 / 0.3));
-}
-
 .art {
   display: block;
   overflow: visible;
@@ -1166,7 +1157,7 @@ defineExpose<GameHandle>({ start, pause, resume, destroy })
   padding: 2px var(--sp-12);
   border-radius: var(--r-pill);
   background: var(--surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
   font-size: var(--fs-13);
   font-weight: 700;
   color: var(--success);
