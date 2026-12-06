@@ -816,7 +816,7 @@ defineExpose<GameHandle>({
   transform: scale(1);
 }
 
-/* 背面：和強化卡同一款斜紋，加一圈細框 */
+/* 背面：45° 白色細斜紋，加一圈細框 */
 .back {
   transform: rotateY(180deg);
   background:

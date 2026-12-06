@@ -76,7 +76,7 @@ describe('createRng', () => {
     const b = createRng('root')
     for (let i = 0; i < 37; i++) b.next()
     expect(a.fork('level').next()).toBe(b.fork('level').next())
-    expect(a.fork('level').next()).not.toBe(a.fork('perks').next())
+    expect(a.fork('level').next()).not.toBe(a.fork('other').next())
     expect(a.fork('level').seed).toBe('root/level')
   })
 })
