@@ -67,8 +67,8 @@ describe('接線', () => {
     const chip = wrapper.findAll('button.chip').find((b) => b.text() === '記憶')!
     await chip.trigger('click')
     await flushPromises()
-    const visible = wrapper.findAll('a.card').filter((a) => (a.element as HTMLElement).style.display !== 'none')
-    expect(visible.map((a) => a.find('.card-name').text())).toEqual(['翻牌配對'])
+    const visible = wrapper.findAll('.slot').filter((s) => (s.element as HTMLElement).style.display !== 'none')
+    expect(visible.map((s) => s.find('.card-name').text())).toEqual(['翻牌配對'])
   })
 
   it('遊戲頁：開始 → 倒數 → 玩 → 過關選卡 → 扣光心結束並存分數', async () => {
